@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undertow — Crown's Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#1d5a9e; --accent-night:#6ea8e6; --glow:#4aa3ff;
+  --fs:20px; --lh:1.62;
+  --serif:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Constantia,Georgia,serif;
+  --caps:"Cinzel","Trajan Pro","Palatino Linotype",Georgia,serif;
+}
+html[data-theme=paper]{--table:#2b2420;--paper:#f7f1e3;--paper2:#efe6d2;--ink:#2a241f;--muted:#8a7d6b;--a:var(--accent)}
+html[data-theme=sepia]{--table:#3a2e22;--paper:#eadbbd;--paper2:#e0ceaa;--ink:#3b2d1e;--muted:#86704f;--a:var(--accent)}
+html[data-theme=night]{--table:#060606;--paper:#17150f;--paper2:#1d1a14;--ink:#d8cfbf;--muted:#7d7464;--a:var(--accent-night)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 40%, color-mix(in srgb,var(--table) 80%,var(--glow) 20%), var(--table) 70%);
+  color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;transition:background .4s}
+
+/* ---------- chrome ---------- */
+.bar{position:fixed;left:0;right:0;display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem;
+  color:#e9e1d3;font-family:var(--caps);font-size:.78rem;letter-spacing:.12em;z-index:5;transition:opacity .35s,transform .35s}
+.bar.top{top:0} .bar.bottom{bottom:0}
+.bar .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;opacity:.85}
+.bar button,.bar a{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;padding:.35rem .8rem;cursor:pointer;text-decoration:none;letter-spacing:.08em}
+.bar button:hover,.bar a:hover{background:rgba(255,255,255,.16)}
+body.hide-ui .bar.top{opacity:0;transform:translateY(-100%);pointer-events:none}
+body.hide-ui .bar.bottom{opacity:0;transform:translateY(100%);pointer-events:none}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:var(--glow);box-shadow:0 0 8px var(--glow);z-index:6;transition:width .45s}
+#scrub{flex:1;accent-color:var(--glow);max-width:420px}
+
+/* ---------- the book ---------- */
+#book{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:linear-gradient(var(--paper),var(--paper2));border-radius:4px;
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.25),inset 0 0 80px rgba(120,90,40,.08)}
+html[data-theme=night] #book{box-shadow:0 30px 60px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05)}
+#book.spread::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:70px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.10) 42%,rgba(0,0,0,.22) 50%,rgba(0,0,0,.10) 58%,transparent)}
+#viewport{position:absolute;overflow:hidden}
+#flow{height:100%;column-fill:auto;transition:transform .55s cubic-bezier(.22,.7,.2,1);will-change:transform;
+  font-size:var(--fs);line-height:var(--lh);hyphens:auto;-webkit-hyphens:auto;text-align:justify;orphans:2;widows:2}
+#flow.instant{transition:none}
+.folio{position:absolute;bottom:18px;font-family:var(--caps);font-size:.72rem;letter-spacing:.15em;color:var(--muted)}
+.running{position:absolute;top:20px;font-family:var(--caps);font-size:.68rem;letter-spacing:.2em;color:var(--muted);
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- typography ---------- */
+p{margin:0;text-indent:1.4em}
+p.lead{text-indent:0}
+.chapter p.lead:first-of-type::first-letter{float:left;font-family:var(--caps);font-size:3.6em;line-height:.8;
+  padding:.08em .08em 0 0;color:var(--a);font-weight:700}
+.chapter p.lead:first-of-type::first-line{font-variant:small-caps;letter-spacing:.04em}
+.scene{text-align:center;color:var(--a);margin:.9em 0;font-size:.9em;letter-spacing:1em;text-indent:1em;break-after:avoid}
+.chapter,.backcover,.cover{break-before:column}
+.ch-head{text-align:center;padding-top:14%;margin-bottom:2.2em;break-inside:avoid}
+.ch-num{font-family:var(--caps);letter-spacing:.32em;font-size:.72em;color:var(--muted);text-transform:uppercase}
+.ch-rule{width:3.2em;height:2px;margin:.9em auto;background:var(--a);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 60%,transparent)}
+.ch-name{font-family:var(--caps);font-weight:500;font-size:1.45em;line-height:1.25;margin:0;color:var(--ink);letter-spacing:.04em;hyphens:manual}
+.cover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-after:column}
+.cover-series{font-family:var(--caps);letter-spacing:.4em;font-size:.8em;color:var(--muted)}
+.cover-no{font-family:var(--caps);letter-spacing:.3em;font-size:.7em;color:var(--muted);margin-top:.5em}
+.gem{width:26px;height:26px;margin:2.2em auto 1.6em;transform:rotate(45deg);background:var(--a);
+  box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 6px rgba(255,255,255,.5);animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px 9px color-mix(in srgb,var(--glow) 80%,transparent),inset 0 0 6px rgba(255,255,255,.6)}}
+.cover-title{font-family:var(--caps);font-weight:700;font-size:2.6em;letter-spacing:.12em;margin:0;color:var(--a);line-height:1.1;hyphens:manual}
+.cover-sub{font-style:italic;margin-top:.8em;color:var(--muted)}
+.cover-hint{margin-top:4em;font-family:var(--caps);font-size:.62em;letter-spacing:.3em;color:var(--muted);opacity:.7}
+.backcover{padding-top:6%}
+.backcover p{text-indent:0;margin-bottom:.8em;font-style:italic}
+.backcover p.tagline{font-style:normal;font-family:var(--caps);text-align:center;letter-spacing:.25em;color:var(--a);margin-top:1.4em}
+.bc-head{font-family:var(--caps);font-weight:500;font-size:.8em;letter-spacing:.35em;text-align:center;color:var(--muted);text-transform:uppercase;margin:0 0 2em}
+.the-end{break-before:column;height:100%;display:flex;align-items:center;justify-content:center}
+.the-end span{font-family:var(--caps);letter-spacing:.5em;color:var(--a);font-size:1.1em}
+/* ---------- chapter tabs ---------- */
+#book{z-index:3}
+#tabs{position:absolute;left:100%;top:34px;bottom:34px;display:flex;flex-direction:column;gap:5px;z-index:-1}
+#tabs.off{display:none}
+.tab{position:relative;flex:1 1 0;max-height:46px;min-height:14px;width:40px;margin-left:-10px;padding-left:10px;cursor:pointer;
+  border:0;border-radius:0 7px 7px 0;color:#fff;font-family:var(--caps);font-size:.72rem;font-weight:700;letter-spacing:.04em;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--a) 70%,#000),var(--a));
+  box-shadow:3px 2px 6px rgba(0,0,0,.45);transform:translateX(-12px);transition:transform .25s,filter .25s;display:flex;align-items:center;justify-content:center}
+.tab:nth-child(even){filter:brightness(.82)}
+.tab:hover{transform:translateX(-4px);filter:brightness(1.12)}
+.tab.here{transform:translateX(0);filter:none;box-shadow:3px 2px 6px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--glow) 60%,transparent)}
+.tab .tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;pointer-events:none;
+  background:rgba(20,16,12,.94);color:#eadfcd;padding:.4rem .7rem;border-radius:6px;font-weight:500;letter-spacing:.08em;font-size:.72rem;opacity:0;transition:opacity .2s}
+.tab:hover .tip{opacity:1}
+.tab.end{background:linear-gradient(90deg,#3a332b,#5a5046)}
+/* ---------- bookmark ribbon ---------- */
+#ribbon{position:absolute;top:-6px;right:34px;width:24px;height:0;background:var(--a);z-index:4;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 10px),0 100%);transition:height .35s cubic-bezier(.3,1.4,.5,1);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#ribbon.on{height:66px}
+.bar button.marked{background:var(--glow);border-color:var(--glow);color:#1a1410}
+/* ---------- saved places ---------- */
+#marks .mk{display:flex;gap:.5rem;align-items:flex-start;padding:.55rem .6rem;border-radius:6px;cursor:pointer;border-left:2px solid var(--glow);margin-bottom:.35rem;background:rgba(255,255,255,.04)}
+#marks .mk:hover{background:rgba(255,255,255,.09)}
+#marks .mk div{flex:1;min-width:0}
+#marks .mk b{display:block;font-family:var(--caps);font-size:.7rem;letter-spacing:.1em;color:var(--glow);font-weight:500}
+#marks .mk i{display:block;font-size:.95rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#marks .mk small{opacity:.5;font-size:.72rem}
+#marks .mk button{background:none;border:0;color:inherit;opacity:.5;cursor:pointer;font-size:1rem;padding:0 .2rem}
+#marks .mk button:hover{opacity:1}
+#marks .none{opacity:.55;font-style:italic;font-size:.95rem;padding:.2rem .6rem .6rem}
+#drawer h4{font-family:var(--caps);letter-spacing:.22em;font-size:.68rem;opacity:.6;margin:1.4rem 0 .6rem;font-weight:500}
+mark.edit{background:color-mix(in srgb,var(--glow) 30%,transparent);color:inherit;border-radius:3px;padding:0 .15em}
+
+/* ---------- drawer ---------- */
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:#1b1713;color:#e9e1d3;z-index:10;
+  transform:translateX(-102%);transition:transform .35s;padding:1.4rem 1.2rem;overflow:auto;box-shadow:10px 0 40px rgba(0,0,0,.5)}
+#drawer.open{transform:none}
+#drawer h3{font-family:var(--caps);letter-spacing:.25em;font-size:.8rem;color:var(--glow);margin:.2rem 0 1rem}
+#drawer a{display:block;color:inherit;text-decoration:none;padding:.55rem .6rem;border-radius:6px;font-size:1.05rem;border-left:2px solid transparent}
+#drawer a:hover{background:rgba(255,255,255,.06)}
+#drawer a.here{border-left-color:var(--glow);background:rgba(255,255,255,.05)}
+#drawer .opts{margin-top:1.6rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1rem;display:grid;gap:.7rem;font-family:var(--caps);font-size:.75rem;letter-spacing:.1em}
+#drawer .row{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+#drawer .row button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:.35rem .7rem;cursor:pointer}
+#drawer .row button.on{border-color:var(--glow);color:var(--glow)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9;display:none}
+#scrim.open{display:block}
+.zone{position:fixed;top:0;bottom:0;width:22%;z-index:2;cursor:pointer}
+.zone.l{left:0;cursor:w-resize}.zone.r{right:0;cursor:e-resize}
+.toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:rgba(20,16,12,.92);color:#eee;padding:.6rem 1rem;border-radius:8px;
+  font-family:var(--caps);font-size:.75rem;letter-spacing:.12em;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+#drawer:not(.open){box-shadow:none}
+
+/* ---------- phones ---------- */
+@media (max-width:599px){
+  .bar{padding:.4rem .5rem;gap:.4rem}
+  .bar.top{padding-top:max(.4rem,env(safe-area-inset-top))}
+  .bar.bottom{padding-bottom:max(.4rem,env(safe-area-inset-bottom))}
+  .bar .lbl{display:none}
+  .bar button,.bar a{min-width:44px;min-height:44px;padding:0 .7rem;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
+  .bar .grow{font-size:.72rem;letter-spacing:.06em}
+  #pageLabel{font-size:.72rem;white-space:nowrap}
+  #scrub{height:44px}
+  body.phone #book{border-radius:0;box-shadow:none}
+  body.phone .running{display:none}
+  .folio{bottom:8px}
+  .ch-head{padding-top:8%;margin-bottom:1.6em}
+  .cover-title{font-size:min(2.6em,12vw);letter-spacing:.08em}
+  .cover-series{letter-spacing:.3em}
+  .zone{display:none}
+  #drawer a{padding:.75rem .6rem}
+  #drawer .row button{min-height:44px;padding:0 .9rem}
+  #marks .mk button{min-width:44px;min-height:44px}
+}
+</style>
+</head>
+<body>
+<div class="bar top">
+  <button id="menuBtn" title="Contents & settings (M)" aria-label="Contents and settings">&#9776;<span class="lbl"> Contents</span></button>
+  <div class="grow" id="chapLabel">Undertow</div>
+  <button id="markBtn" title="Save this place (B)" aria-label="Save this place">&#128278;<span class="lbl"> Save place</span></button>
+  <a href="index.html" title="Library" aria-label="Library">&#128218;<span class="lbl"> Library</span></a>
+</div>
+
+<div id="book">
+  <div id="ribbon" title="Saved place (click to remove)"></div>
+  <div id="tabs"></div>
+  <div class="running" id="runL"></div><div class="running" id="runR"></div>
+  <div id="viewport"><div id="flow">
+<section class="cover">
+  <div class="cover-series">CROWN&#x27;S CALL</div>
+  <div class="gem"></div>
+  <h1 class="cover-title">Undertow</h1>
+  <div class="cover-sub">A Water Novel</div>
+  <div class="cover-hint">Turn the page &rarr;</div>
+</section>
+<section class="backcover" id="back"><h2 class="bc-head">On the Back</h2>
+<p>When Isolde Marr was nine years old, the harbor burned.</p>
+<p>Oil from the warehouses ran down the quays and spread across the water, and the water caught fire. Her little brother was out in his skiff among the anchored ships. She reached for him across the burning harbor with her bare hands. She has carried the scars ever since.</p>
+<p>Now she keeps Saltmere’s harbor herself. No open flame on the quays. No lamp left untended. No temper allowed to rise. She has spent her whole life putting out fires, in the town and in everyone around her. Most of all, in herself.</p>
+<p>Then, one grey morning on the breakwater, the sea pulls back all at once, as if the whole world has drawn a breath. No one else sees it.</p>
+<p>That night, Isolde falls asleep and wakes somewhere else: a white tower on an island in a silent pool, surrounded by a land hidden in fog. Strangers with empty eyes stand at the water’s edge, waiting for her to tell them what to do. On her head sits a crown of pale silver, with a single stone glowing the color of deep water.</p>
+<p>She does what she has always done. She stays calm. She builds. She gives the water somewhere to go.</p>
+<p>And then, far to the west, beyond the river, she sees four columns of smoke rising out of falling ash.</p>
+<p>Someone over there is burning things.</p>
+<p>UNDERTOW is a book in the Crown’s Call series. Each book follows a different hero, and each stands on its own. Read them in any order.</p>
+<p class="tagline">Answer the Call.</p>
+</section>
+<section class="chapter" id="ch1"><header class="ch-head"><div class="ch-num">Chapter One</div><div class="ch-rule"></div><h2 class="ch-name">The Tide That Went Out Wrong</h2></header>
+<p class="lead">I have read the tides of Saltmere every morning for twenty-one years, and they have never once lied to me.</p>
+<p>That’s the thing people don’t understand about the sea. They think it’s wild. They think it’s moody and dangerous and does whatever it likes. It isn’t, and it doesn’t. The sea is the most honest thing in the world. It comes in when it says it will, and it goes out when it says it will, and if you know how to read it, it will tell you exactly what it means to do a week before it does it. Every drowned sailor I’ve ever pulled out of that harbor drowned because he didn’t listen. Not one of them drowned because the sea lied.</p>
+<p>So I was on the breakwater at dawn, the way I always am. My father’s old brass glass in one hand and my tide book in the other, ticking off the marks on the long stone wall as the water slid down past them. Seven. Six and a half. Six. Exactly as it should be. The fishing boats were coming in from the night’s work, low in the water and slow, their lanterns still lit. The gulls were screaming over the fish market. Behind me, at the top of the tall narrow house at the end of the main quay, the lamp in the window was still burning. My mother lit it every night of her life, so the boats could find their way home. Now I light it.</p>
+<p>I was writing six in the book when the sea went out.</p>
+<p>Not the tide. The tide goes out slowly, a finger’s width at a time, and you can watch it all morning and barely see it move. This was the whole sea. All of it. At once. As if someone had pulled a plug at the bottom of the world.</p>
+<p>I watched it happen. I watched the water slide back down the face of the breakwater, past the six mark and the five and the four, past marks I’d never seen uncovered in twenty-one years, past the green slime line and the barnacle line and down to the bare black rock at the foot of the wall. I watched it pull back out of the harbor mouth like a sheet pulled off a bed. The anchored ships settled onto the mud, groaning, and leaned over on their sides. Fish lay flapping on the harbor floor, silver in the grey light. The whole bay emptied out, all the way to the horizon, until there was nothing but a vast flat plain of wet sand and weed and rock, gleaming, stretching away to the edge of the world.</p>
+<p>And there was a sound. Not a roar. Something underneath a roar. A long, deep, drawing-in sound, like breath through enormous teeth.</p>
+<p>I dropped my tide book.</p>
+<p>Then I looked around, and the fishing boats were still coming in.</p>
+<p>They were sailing. On the water. On the sea that wasn’t there. I could see them, plain as day, sliding along over the empty sand with their sails full and their lanterns lit, and the men in them were laughing and shouting to each other and hauling on ropes, and not one of them looked down. The gulls were still screaming over the market. Old Pim, who mends nets at the foot of the breakwater, was still mending nets, his back to the empty bay. Nobody was running. Nobody was pointing. Nobody had noticed at all.</p>
+<p>Only me.</p>
+<p>I stood on the breakwater with my father’s glass in my hand and the whole sea gone, and I felt something I hadn’t felt since I was nine years old, standing on the end of the main quay in my nightgown.</p>
+<p>I felt the ground drop out from under me.</p>
+<p>And then, underneath the fear, I felt something else. Something I didn’t have a name for. It came up out of that empty bay with the long, drawing-in sound, and it went through me like cold water poured down my spine.</p>
+<p>It didn’t use words. It used a feeling, the way a tide is a feeling. A pull.</p>
+<p>It felt like being chosen.</p>
+<p>Then the sea came back.</p>
+<p>All at once, the way it had gone. One moment the bay was bare to the horizon, and the next it was full, grey and heaving and ordinary, the ships riding at anchor and the fishing boats sliding in on the swell and the water standing at the six mark on the breakwater, exactly where it should have been. As though nothing had happened. As though the whole sea had only drawn one long breath in, and let it out again.</p>
+<p>I looked down. My tide book was lying on the wet stone at my feet, open to that morning’s page.</p>
+<p>I had written six. And then, below it, in my own hand, though I don’t remember writing it, a single word.</p>
+<p>Called.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I didn’t tell anyone. Who would I tell? My father, who has forgotten my name three times this winter? The harbor council, who already think a woman has no business reading tides? I picked up my book, and I finished my marks, and I went down off the breakwater and walked the length of the quays, the way I do every morning, checking that every lamp was out and every brazier was cold and every barrel of oil was stowed belowground in the stone cellars where fire can’t reach it.</p>
+<p>I have done that every morning for twenty-one years too.</p>
+<p>I kept my hands in my pockets the whole way. I always do, on the quays. People stare, otherwise.</p>
+<p>That night, I lit the lamp in the top window. I sat with my father until he fell asleep in his chair. I went up to my room, and lay down in the narrow bed, and listened to the sea breathing in the dark outside, in and out, the way it always has.</p>
+<p>I didn’t remember falling asleep. I only remembered the falling.</p>
+<p>And when I woke, I was lying on a floor of cold white stone, in a round white room, with a window full of fog.</p>
+<p>There was something on my head. Light. Cool. A circle of pale metal, rising at the front in a row of points like the crests of waves about to break. Set into it were nine small stones, and one of them, the one at the very front, was glowing a clear, cold blue.</p>
+<p>I stood up. I went to the window. Below me, all around the foot of the tower, lay a round pool of perfectly still water, silver in the white light. Beyond the pool was land, flat and green and wet, fading into a fog so thick I couldn’t see where it ended.</p>
+<p>And at the edge of the pool, standing in the shallow water in a long, straight line, were people. Dozens of them. Pale, colorless, silent, with their hands at their sides. They weren’t looking at the fog, or the water, or each other.</p>
+<p>They were looking up at me.</p>
+<p>I looked down at my own hands on the white stone sill. At the old burns. The shiny, puckered, ropey scars across both palms and up the insides of my wrists, that I’ve carried since I was nine.</p>
+<p>For the first time in twenty-one years, they didn’t hurt.</p>
+</section>
+  </div></div>
+  <div class="folio" id="folL"></div><div class="folio" id="folR"></div>
+</div>
+
+<div class="zone l" id="zl" title="Previous page"></div>
+<div class="zone r" id="zr" title="Next page"></div>
+
+<div class="bar bottom">
+  <button id="prevBtn" title="Previous (←)">&larr;</button>
+  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Go to page">
+  <span id="pageLabel"></span>
+  <button id="nextBtn" title="Next (→)">&rarr;</button>
+</div>
+<div class="progress" id="prog"></div>
+
+<div id="scrim"></div>
+<nav id="drawer">
+  <h3>Undertow</h3>
+  <h4>Saved places</h4>
+  <div id="marks"></div>
+  <h4>Contents</h4>
+  <div id="toc"></div>
+  <div class="opts">
+    <div class="row">Text <button data-fs="-1">A&minus;</button><button data-fs="1">A+</button></div>
+    <div class="row">Page <button data-theme="paper">Paper</button><button data-theme="sepia">Sepia</button><button data-theme="night">Night</button></div>
+    <div class="row">Layout <button data-layout="auto">Auto</button><button data-layout="1">One page</button><button data-layout="2">Two pages</button></div>
+    <div style="opacity:.6;font-size:.7rem;line-height:1.6;letter-spacing:.05em">1,504 words &middot; &larr; &rarr;, swipe, or tap the edges to turn &middot; tap the middle to hide the bars &middot; B saves a place &middot; on wider screens, the tabs on the right jump to chapters</div>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const KEY = "crownscall:Water - Undertow", TOC = [{"label": "Cover", "id": "top"}, {"label": "Back Cover", "id": "back"}, {"label": "Chapter One \u00b7 The Tide That Went Out Wrong", "id": "ch1"}], TITLE = "Undertow";
+const $ = s => document.querySelector(s);
+const book = $('#book'), vp = $('#viewport'), flow = $('#flow');
+const store = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, JSON.stringify(v)); return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
+const prefs = Object.assign({fs: innerWidth < 600 ? 18 : 20, theme:'paper', layout:'auto'}, store('crownscall:prefs') || {});
+let cols = 1, step = 1, pages = 1, view = 0, blocks = [];
+
+function applyPrefs(){
+  document.documentElement.dataset.theme = prefs.theme;
+  document.documentElement.style.setProperty('--fs', prefs.fs + 'px');
+  document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === prefs.theme));
+  document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('on', b.dataset.layout === String(prefs.layout)));
+  store('crownscall:prefs', prefs);
+}
+
+function anchorBlock(){ // first block on the current view, to keep our place across reflows
+  const base = flow.getBoundingClientRect().left;
+  const left = view * step - 2;
+  for (let i = 0; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().left - base >= left) return i;
+  return 0;
+}
+function viewOf(el){
+  const x = el.getBoundingClientRect().left - flow.getBoundingClientRect().left;
+  return Math.max(0, Math.min(pages - 1, Math.floor((x + 4) / step)));
+}
+
+function layout(keep){
+  const W = innerWidth, H = innerHeight;
+  // Phones: one full-width page that fills the space between the two bars.
+  const phone = W < 600;
+  document.body.classList.toggle('phone', phone);
+  const wantTwo = !phone && (prefs.layout === '2' || (prefs.layout === 'auto' && W >= 1000 && W / H > 1.15));
+  cols = wantTwo ? 2 : 1;
+  const topH = $('.bar.top').offsetHeight, botH = $('.bar.bottom').offsetHeight;
+  const bookH = phone ? H - topH - botH : Math.min(H - 110, 1100);
+  const room = W >= 560 ? 100 : 0;   // space at the side for chapter tabs
+  $('#tabs').classList.toggle('off', !room);
+  const pageW = phone ? W : cols === 2 ? Math.min((W - 80 - room) / 2, bookH * 0.72) : Math.min(W - 24 - room, bookH * 0.7, 720);
+  const bookW = pageW * cols;
+  const padX = phone ? 20 : Math.max(22, Math.min(64, pageW * 0.11)), padY = phone ? 30 : 58;
+  book.style.top = phone ? topH + 'px' : '';
+  book.style.transform = phone ? 'translateX(-50%)' : '';
+  const gap = padX * 2;
+  book.style.marginLeft = room ? '-22px' : '0';
+  book.style.width = bookW + 'px'; book.style.height = bookH + 'px';
+  book.classList.toggle('spread', cols === 2);
+  vp.style.left = padX + 'px'; vp.style.top = padY + 'px';
+  vp.style.width = (bookW - padX * 2) + 'px'; vp.style.height = (bookH - padY * 2) + 'px';
+  const colW = pageW - padX * 2;
+  flow.style.columnWidth = colW + 'px'; flow.style.columnGap = gap + 'px'; flow.style.columnCount = cols;
+  flow.style.width = (bookW - padX * 2) + 'px';
+  step = bookW;   // one view = cols columns + their gaps
+  // place running heads / folios
+  [['runL','folL',0],['runR','folR',1]].forEach(([r,f,i]) => {
+    const on = i < cols;
+    [$('#'+r), $('#'+f)].forEach(el => { el.style.display = on ? '' : 'none'; el.style.left = (i*pageW + padX) + 'px'; el.style.width = colW + 'px'; });
+    $('#'+f).style.textAlign = cols === 2 ? (i ? 'right' : 'left') : 'center';
+    $('#'+r).style.textAlign = cols === 2 ? (i ? 'right' : 'left') : 'center';
+  });
+  flow.classList.add('instant');
+  flow.style.transform = 'translateX(0)';
+  pages = Math.max(1, Math.ceil((flow.scrollWidth + gap - 2) / step));
+  $('#scrub').max = pages - 1;
+  if (keep != null) view = viewOf(blocks[keep] || blocks[0]);
+  go(view, true);
+  requestAnimationFrame(() => flow.classList.remove('instant'));
+}
+
+function chapterAt(v){
+  let cur = TOC[0];
+  for (const t of TOC){ const el = t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id); if (el && viewOf(el) <= v) cur = t; }
+  return cur;
+}
+
+function go(v, instant){
+  view = Math.max(0, Math.min(pages - 1, v));
+  if (instant) flow.classList.add('instant');
+  flow.style.transform = `translateX(${-view * step}px)`;
+  if (instant) requestAnimationFrame(() => flow.classList.remove('instant'));
+  const ch = chapterAt(view);
+  const first = view * cols + 1, total = pages * cols;
+  $('#chapLabel').textContent = ch.label;
+  $('#runL').textContent = view === 0 ? '' : TITLE;
+  $('#runR').textContent = view === 0 ? '' : ch.label;
+  if (cols === 1) $('#runL').textContent = view === 0 ? '' : ch.label;
+  $('#folL').textContent = view === 0 ? '' : first;
+  $('#folR').textContent = first + 1;
+  $('#pageLabel').textContent = cols === 2 ? `${first}–${first+1} / ${total}` : `${first} / ${total}`;
+  $('#scrub').value = view;
+  $('#prog').style.width = (pages > 1 ? view / (pages - 1) * 100 : 100) + '%';
+  document.querySelectorAll('#toc a').forEach(a => a.classList.toggle('here', a.dataset.id === ch.id));
+  document.querySelectorAll('#tabs .tab').forEach(a => a.classList.toggle('here', a.dataset.id === ch.id));
+  const marked = markHere() >= 0;
+  $('#ribbon').classList.toggle('on', marked);
+  $('#markBtn').classList.toggle('marked', marked);
+  $('#markBtn').innerHTML = '&#128278;<span class="lbl"> ' + (marked ? 'Saved' : 'Save place') + '</span>';
+  clearTimeout(go.t); go.t = setTimeout(() => store(KEY, anchorBlock()), 250);
+}
+const next = () => go(view + 1), prev = () => go(view - 1);
+
+// contents
+const tocEl = $('#toc');
+TOC.forEach(t => { const a = document.createElement('a'); a.href = '#'; a.textContent = t.label; a.dataset.id = t.id;
+  a.onclick = e => { e.preventDefault(); const el = t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id); go(viewOf(el)); toggleDrawer(false); };
+  tocEl.appendChild(a); });
+// chapter tabs on the side of the book
+const elFor = t => t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id);
+const roman = n => [['X',10],['IX',9],['V',5],['IV',4],['I',1]].reduce((s,[r,v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+let chNo = 0;
+TOC.forEach(t => {
+  if (!/^ch\d/.test(t.id)) return;
+  const isEnd = t.label === 'The End';
+  const b = document.createElement('button');
+  b.className = 'tab' + (isEnd ? ' end' : ''); b.dataset.id = t.id;
+  b.innerHTML = (isEnd ? '&#10022;' : roman(++chNo)) + '<span class="tip"></span>';
+  b.querySelector('.tip').textContent = t.label;
+  b.onclick = e => { e.stopPropagation(); go(viewOf(elFor(t))); };
+  $('#tabs').appendChild(b);
+});
+
+// saved places
+const MKEY = KEY + ':marks';
+let marks = store(MKEY) || [];
+function markHere(){ return marks.findIndex(m => blocks[m.b] && viewOf(blocks[m.b]) === view); }
+function toggleMark(){
+  const i = markHere();
+  if (i >= 0) { marks.splice(i, 1); toast('Saved place removed'); }
+  else {
+    const k = anchorBlock(), el = blocks[k];
+    let text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text || el.classList.contains('ch-head')) { const n = blocks.slice(k + 1).find(b => b.tagName === 'P'); if (n) text = n.textContent.trim(); }
+    const sec = el.closest('section[id], .the-end'), hit = sec && TOC.find(t => t.id === sec.id);
+    marks.push({ b: k, ch: hit ? hit.label : 'Cover', text: text.slice(0, 110), t: Date.now() });
+    marks.sort((a, b) => a.b - b.b);
+    toast('Place saved');
+  }
+  store(MKEY, marks); renderMarks(); go(view);
+}
+function renderMarks(){
+  const box = $('#marks'); box.innerHTML = '';
+  if (!marks.length) { box.innerHTML = '<div class="none">None yet. Press &#128278; Save place (or B) while reading.</div>'; return; }
+  marks.forEach((m, i) => {
+    const row = document.createElement('div'); row.className = 'mk';
+    const page = blocks[m.b] ? viewOf(blocks[m.b]) * cols + 1 : '?';
+    row.innerHTML = '<div><b></b><i></i><small></small></div><button title="Remove">&times;</button>';
+    row.querySelector('b').textContent = m.ch + ' · p. ' + page;
+    row.querySelector('i').textContent = '“' + m.text + '…”';
+    row.querySelector('small').textContent = new Date(m.t).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+    row.onclick = () => { go(viewOf(blocks[m.b])); toggleDrawer(false); };
+    row.querySelector('button').onclick = e => { e.stopPropagation(); marks.splice(i, 1); store(MKEY, marks); renderMarks(); go(view); };
+    box.appendChild(row);
+  });
+}
+$('#markBtn').onclick = toggleMark;
+$('#ribbon').onclick = e => { e.stopPropagation(); toggleMark(); };
+
+function toggleDrawer(open){
+  if (open) renderMarks(); $('#drawer').classList.toggle('open', open); $('#scrim').classList.toggle('open', open); }
+$('#menuBtn').onclick = () => toggleDrawer(true);
+$('#scrim').onclick = () => toggleDrawer(false);
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const k = anchorBlock(); prefs.fs = Math.max(14, Math.min(32, prefs.fs + (+b.dataset.fs) * 2)); applyPrefs(); layout(k); toast('Text ' + prefs.fs + 'px'); });
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { prefs.theme = b.dataset.theme; applyPrefs(); });
+document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => { const k = anchorBlock(); prefs.layout = b.dataset.layout; applyPrefs(); layout(k); });
+
+// turning
+$('#nextBtn').onclick = next; $('#prevBtn').onclick = prev;
+$('#zr').onclick = next; $('#zl').onclick = prev;
+$('#scrub').oninput = e => go(+e.target.value);
+book.addEventListener('click', e => {
+  if (e.target.closest('a,button,#ribbon')) return;
+  if (e.clientX < innerWidth * 0.22) prev(); else if (e.clientX > innerWidth * 0.78) next();
+  else document.body.classList.toggle('hide-ui');
+});
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+  if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); e.shiftKey && e.key === ' ' ? prev() : next(); }
+  else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(pages - 1);
+  else if (e.key === 'b' || e.key === 'B') toggleMark();
+  else if (e.key === 'm' || e.key === 'M') toggleDrawer(!$('#drawer').classList.contains('open'));
+  else if (e.key === 'Escape') toggleDrawer(false);
+});
+let tx = null, ty = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? next() : prev(); tx = null; }, {passive:true});
+let wheelLock = false;
+addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 30 || wheelLock) return; wheelLock = true; e.deltaY > 0 ? next() : prev(); setTimeout(() => wheelLock = false, 450); }, {passive:true});
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), msg.length > 40 ? 3500 : 1100); }
+let rt; addEventListener('resize', () => { clearTimeout(rt); const k = anchorBlock(); rt = setTimeout(() => layout(k), 150); });
+
+function start(){
+  blocks = Array.from(flow.querySelectorAll('p, .scene, .ch-head, .cover, .the-end, .bc-head'));
+  applyPrefs();
+  const saved = store(KEY);
+  layout(saved != null ? saved : 0);
+  if (saved > 0) toast('Welcome back — your place is kept');
+  let canSave = true; try { localStorage.setItem('crownscall:test', '1'); } catch(e) { canSave = false; }
+  if (!canSave) setTimeout(() => toast('This viewer can’t save — open the file in Edge or Chrome to keep your places'), 1300);
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+})();
+</script>
+</body>
+</html>
