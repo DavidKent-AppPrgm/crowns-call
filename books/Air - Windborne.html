@@ -73,7 +73,7 @@ p.lead{text-indent:0}
 .cover-hint{margin-top:4em;font-family:var(--caps);font-size:.62em;letter-spacing:.3em;color:var(--muted);opacity:.7}
 .backcover{padding-top:6%}
 .backcover p{text-indent:0;margin-bottom:.8em;font-style:italic}
-.backcover p.tagline{font-style:normal;font-family:var(--caps);text-align:center;letter-spacing:.25em;color:var(--a);margin-top:1.4em}
+.backcover p.tagline,.preview-end p.tagline{font-style:normal;font-family:var(--caps);text-align:center;letter-spacing:.25em;color:var(--a);margin-top:1.4em}
 .bc-head{font-family:var(--caps);font-weight:500;font-size:.8em;letter-spacing:.35em;text-align:center;color:var(--muted);text-transform:uppercase;margin:0 0 2em}
 .the-end{break-before:column;height:100%;display:flex;align-items:center;justify-content:center}
 .the-end span{font-family:var(--caps);letter-spacing:.5em;color:var(--a);font-size:1.1em}
@@ -201,6 +201,7 @@ mark.edit{background:color-mix(in srgb,var(--glow) 30%,transparent);color:inheri
 <p>That was the real reason I’d gone back for the bag. Because what was written in that letter was going to get somebody Unmade.</p>
 <p>Probably me.</p>
 </section>
+<section class="chapter preview-end" id="ch2"><header class="ch-head"><div class="ch-num">End of the Preview</div><div class="ch-rule"></div><h2 class="ch-name">The Story Continues</h2></header><p class="lead">That is the end of Chapter One, and the end of this free preview.</p><p>The rest of <em>Windborne</em> is coming soon as a complete book. Watch the Crown&#8217;s Call site for news of its release.</p><p class="tagline">Answer the Call.</p></section>
   </div></div>
   <div class="folio" id="folL"></div><div class="folio" id="folR"></div>
 </div>
@@ -234,7 +235,7 @@ mark.edit{background:color-mix(in srgb,var(--glow) 30%,transparent);color:inheri
 
 <script>
 (() => {
-const KEY = "crownscall:Air - Windborne", TOC = [{"label": "Cover", "id": "top"}, {"label": "Back Cover", "id": "back"}, {"label": "Chapter One \u00b7 Rules for Running", "id": "ch1"}], TITLE = "Windborne";
+const KEY = "crownscall:Air - Windborne", TOC = [{"label": "Cover", "id": "top"}, {"label": "Back Cover", "id": "back"}, {"label": "Chapter One \u00b7 Rules for Running", "id": "ch1"}, {"label": "Coming Soon", "id": "ch2"}], TITLE = "Windborne";
 const $ = s => document.querySelector(s);
 const book = $('#book'), vp = $('#viewport'), flow = $('#flow');
 const store = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, JSON.stringify(v)); return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
