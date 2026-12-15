@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Crown's Call: Firestore security rules.
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+// Each signed-in player can read and change only their own profile.
+// The email list can be added to from the website but never read from it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validProfile() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['displayName', 'newsletter', 'createdAt', 'updatedAt'])
+          && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 40))
+          && (!('newsletter' in d) || d.newsletter is bool);
+      }
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && validProfile();
+    }
+
+    match /subscribers/{email} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'source', 'createdAt'])
+        && request.resource.data.email == email
+        && email.size() <= 254
+        && email.matches('^[^@\\s/]+@[^@\\s/]+\\.[^@\\s/]+$')
+        && request.resource.data.source is string
+        && request.resource.data.source.size() <= 20
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
