@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in — Crown's Call</title>
+  <meta name="description" content="Log in to your Crown's Call account. The same account works in the game launcher.">
+  <meta name="theme-color" content="#110e0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=accounts1">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 23 L8 11 L12.5 16.5 L16 7 L19.5 16.5 L24 11 L27 23 Z" fill="#e7c98a"/>
+        <rect x="5" y="23" width="22" height="3" fill="#e25b3a"/>
+      </svg>
+      Crown's Call
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span class="sr">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="books/">Books</a>
+      <a href="about.html">About</a>
+      <a href="account.html" class="nav-account" aria-current="page">Account</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <div class="wrap auth-wrap">
+      <p class="eyebrow kicker">Account</p>
+      <h1 class="auth-title">Log in</h1>
+      <p class="lede">Use the same account here and in the Crown's Call launcher.</p>
+      <p class="launcher-banner" id="launcher-banner" hidden>The launcher sent you here. Log in, and you'll go straight back to the game.</p>
+      <p class="form-msg" id="not-ready" data-kind="info" hidden>Accounts are not open yet. Check back soon.</p>
+      <div class="card auth-form" id="already" hidden>
+        <p>You're logged in as <strong id="already-name"></strong>.</p>
+        <button class="button" type="button" id="continue">Continue to the launcher</button>
+        <button class="button button-ghost" type="button" id="switch">Use a different account</button>
+      </div>
+      <form class="auth-form card" id="login-form" novalidate>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p class="field-hint"><button class="linklike" type="button" id="forgot">Forgot your password?</button></p>
+
+        <p class="form-msg" id="msg" role="alert" hidden></p>
+        <button class="button" type="submit">Log in</button>
+        <div class="or"><span>or</span></div>
+        <button class="button button-ghost" type="button" id="google">Continue with Google</button>
+      </form>
+      <p class="auth-switch">New to Crown's Call? <a id="to-signup" href="signup.html">Create an account</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Crown's Call is in development.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://davidkentdeveloper.com/">David Kent</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
+    </nav>
+  </footer>
+  <script src="site.js?v=accounts1"></script>
+  <script type="module">
+    import { configured, fb, finishSignIn, saveProfile, launcherRequest, carryQuery, message, show } from "./js/account.js";
+    const form = document.getElementById("login-form");
+    const msg = document.getElementById("msg");
+    const launcher = launcherRequest();
+    document.getElementById("to-signup").href = carryQuery("signup.html");
+    if (launcher) document.getElementById("launcher-banner").hidden = false;
+
+    if (!configured) {
+      document.getElementById("not-ready").hidden = false;
+      form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+    } else {
+      const { a, auth } = await fb();
+      // Already signed in on this browser.
+      a.onAuthStateChanged(auth, (user) => {
+        if (!user) return;
+        if (!launcher) { location.replace("account.html"); return; }
+        document.getElementById("already-name").textContent = user.displayName || user.email;
+        document.getElementById("already").hidden = false;
+        form.hidden = true;
+        document.getElementById("continue").onclick = () => finishSignIn(user);
+        document.getElementById("switch").onclick = async () => {
+          await a.signOut(auth);
+          document.getElementById("already").hidden = true;
+          form.hidden = false;
+        };
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      show(msg, "Logging in…", "info");
+      try {
+        const { a, auth } = await fb();
+        const cred = await a.signInWithEmailAndPassword(auth, form.email.value.trim(), form.password.value);
+        await finishSignIn(cred.user);
+      } catch (err) {
+        show(msg, message(err));
+      }
+    });
+
+    document.getElementById("google").addEventListener("click", async () => {
+      try {
+        const { a, auth } = await fb();
+        const cred = await a.signInWithPopup(auth, new a.GoogleAuthProvider());
+        const info = a.getAdditionalUserInfo(cred);
+        if (info && info.isNewUser) {
+          await saveProfile(cred.user, { displayName: (cred.user.displayName || "Player").slice(0, 40), newsletter: false });
+        }
+        await finishSignIn(cred.user);
+      } catch (err) {
+        show(msg, message(err));
+      }
+    });
+
+    document.getElementById("forgot").addEventListener("click", async () => {
+      const email = form.email.value.trim();
+      if (!email) return show(msg, "Type your email above first, then press this again.");
+      try {
+        const { a, auth } = await fb();
+        await a.sendPasswordResetEmail(auth, email);
+      } catch (err) {
+        if (err.code === "auth/invalid-email") return show(msg, message(err));
+      }
+      // Same answer whether or not the account exists, so nobody can probe for emails.
+      show(msg, "If that email has an account, a reset link is on its way.", "info");
+    });
+  </script>
+</body>
+</html>

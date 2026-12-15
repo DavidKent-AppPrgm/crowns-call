@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create your account — Crown's Call</title>
+  <meta name="description" content="Create one Crown's Call account for the website and the game launcher.">
+  <meta name="theme-color" content="#110e0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=accounts1">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 23 L8 11 L12.5 16.5 L16 7 L19.5 16.5 L24 11 L27 23 Z" fill="#e7c98a"/>
+        <rect x="5" y="23" width="22" height="3" fill="#e25b3a"/>
+      </svg>
+      Crown's Call
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span class="sr">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="books/">Books</a>
+      <a href="about.html">About</a>
+      <a href="account.html" class="nav-account" aria-current="page">Account</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <div class="wrap auth-wrap">
+      <p class="eyebrow kicker">Account</p>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="lede">One account for this website and the Crown's Call launcher.</p>
+      <p class="launcher-banner" id="launcher-banner" hidden>The launcher sent you here. Create your account, and you'll go straight back to the game.</p>
+      <p class="form-msg" id="not-ready" data-kind="info" hidden>Accounts are not open yet. Check back soon.</p>
+      <form class="auth-form card" id="signup-form" novalidate>
+        <label for="name">Display name</label>
+        <input id="name" name="name" type="text" autocomplete="nickname" maxlength="40" required>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-hint">
+        <p class="field-hint" id="pw-hint">At least 8 characters.</p>
+
+        <label class="check"><input type="checkbox" id="age" required> <span>I am 13 or older.</span></label>
+        <label class="check"><input type="checkbox" id="newsletter"> <span>Email me news about the game and the books. You can stop any time.</span></label>
+        <label class="check"><input type="checkbox" id="agree" required> <span>I have read the <a href="privacy.html">privacy policy</a>.</span></label>
+
+        <p class="form-msg" id="msg" role="alert" hidden></p>
+        <button class="button" type="submit">Create account</button>
+        <div class="or"><span>or</span></div>
+        <button class="button button-ghost" type="button" id="google">Continue with Google</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a id="to-login" href="login.html">Log in</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Crown's Call is in development.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://davidkentdeveloper.com/">David Kent</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
+    </nav>
+  </footer>
+  <script src="site.js?v=accounts1"></script>
+  <script type="module">
+    import { configured, fb, finishSignIn, saveProfile, launcherRequest, carryQuery, message, show } from "./js/account.js";
+    const form = document.getElementById("signup-form");
+    const msg = document.getElementById("msg");
+    document.getElementById("to-login").href = carryQuery("login.html");
+    if (launcherRequest()) document.getElementById("launcher-banner").hidden = false;
+    if (!configured) {
+      document.getElementById("not-ready").hidden = false;
+      form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+    }
+
+    function checks() {
+      if (!document.getElementById("age").checked) return "You must be 13 or older to make an account.";
+      if (!document.getElementById("agree").checked) return "Please read the privacy policy and tick the box.";
+      return "";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      const problem = !name ? "Choose a display name." : password.length < 8 ? "Use a password of at least 8 characters." : checks();
+      if (problem) return show(msg, problem);
+      show(msg, "Creating your account…", "info");
+      try {
+        const { a, auth } = await fb();
+        const cred = await a.createUserWithEmailAndPassword(auth, email, password);
+        await a.updateProfile(cred.user, { displayName: name });
+        await saveProfile(cred.user, { displayName: name, newsletter: document.getElementById("newsletter").checked });
+        try { await a.sendEmailVerification(cred.user); } catch (_) {}
+        await finishSignIn(cred.user);
+      } catch (err) {
+        show(msg, message(err));
+      }
+    });
+
+    document.getElementById("google").addEventListener("click", async () => {
+      const problem = checks();
+      if (problem) return show(msg, problem);
+      try {
+        const { a, auth } = await fb();
+        const cred = await a.signInWithPopup(auth, new a.GoogleAuthProvider());
+        await saveProfile(cred.user, {
+          displayName: (cred.user.displayName || "Player").slice(0, 40),
+          newsletter: document.getElementById("newsletter").checked,
+        });
+        await finishSignIn(cred.user);
+      } catch (err) {
+        show(msg, message(err));
+      }
+    });
+  </script>
+</body>
+</html>

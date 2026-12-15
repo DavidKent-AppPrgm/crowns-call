@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download — Crown's Call</title>
-  <meta name="description" content="Download Crown's Call. No public build is posted yet.">
+  <meta name="description" content="Download the Crown's Call launcher for Windows. No account is needed to download.">
   <meta name="theme-color" content="#110e0b">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=cleanup2">
+  <link rel="stylesheet" href="styles.css?v=accounts1">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -32,21 +32,35 @@
       <a href="wiki.html">Wiki</a>
       <a href="books/">Books</a>
       <a href="about.html">About</a>
+      <a href="account.html" class="nav-account">Account</a>
     </nav>
   </header>
 
   <main id="main">
-    <div class="wrap prose">
+
+    <div class="wrap prose download-page">
       <p class="eyebrow kicker">Download</p>
       <h1>Download the game</h1>
-      <p class="lede">Choose a build below. Nothing is posted yet.</p>
-      <p>Crown's Call is still in development. When a build is ready to play, it will be listed here.</p>
+      <p class="lede">Get the Crown's Call launcher. You don't need an account to download it.</p>
+      <p>The launcher installs the game and keeps it up to date. When you open it, you'll log in with your Crown's Call account. If you don't have one yet, the launcher sends you to the same sign-up page this website uses.</p>
 
       <article class="card download-choice">
         <h3>Windows</h3>
-        <p>No Windows build is available yet.</p>
-        <div class="button is-disabled">Not available yet</div>
+        <p id="launcher-status">Checking for the latest launcher…</p>
+        <a class="button" id="launcher-link" href="#" hidden>Download for Windows</a>
+        <div class="button is-disabled" id="launcher-none">Not available yet</div>
+        <p class="field-hint" id="launcher-meta" hidden></p>
       </article>
+
+      <h2>Get news by email</h2>
+      <p>Want to know when the launcher is ready, or when a new book comes out? Leave your email. No account needed.</p>
+      <form class="inline-form" id="list-form" novalidate>
+        <label class="sr" for="list-email">Email</label>
+        <input id="list-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="button" type="submit">Sign me up</button>
+      </form>
+      <p class="form-msg" id="list-msg" role="status" hidden></p>
+      <p class="field-hint">We only use your email to send Crown's Call news. See the <a href="privacy.html">privacy policy</a>.</p>
     </div>
   </main>
 
@@ -54,9 +68,52 @@
     <p>Crown's Call is in development.</p>
     <nav aria-label="Elsewhere">
       <a href="https://davidkentdeveloper.com/">David Kent</a>
+      <a href="privacy.html">Privacy</a>
       <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
     </nav>
   </footer>
-  <script src="site.js?v=cleanup2"></script>
+  <script src="site.js?v=accounts1"></script>
+  <script type="module">
+    import { configured, joinEmailList, message, show } from "./js/account.js";
+
+    // The launcher is published as a GitHub Release. Any .exe on the newest
+    // release becomes the download button. No release yet = "Not available yet".
+    const RELEASES = "https://api.github.com/repos/DavidKent-AppPrgm/crowns-call/releases/latest";
+    const status = document.getElementById("launcher-status");
+    try {
+      const res = await fetch(RELEASES, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(res.status);
+      const release = await res.json();
+      const exe = (release.assets || []).find((x) => /\.(exe|msi)$/i.test(x.name));
+      if (!exe) throw new Error("no exe");
+      const link = document.getElementById("launcher-link");
+      link.href = exe.browser_download_url;
+      link.hidden = false;
+      document.getElementById("launcher-none").hidden = true;
+      status.textContent = "The launcher for Windows 10 and 11.";
+      const meta = document.getElementById("launcher-meta");
+      meta.textContent = `Version ${release.tag_name} · ${(exe.size / 1048576).toFixed(1)} MB`;
+      meta.hidden = false;
+    } catch (_) {
+      status.textContent = "The launcher isn't posted yet. Join the email list below to hear when it is.";
+    }
+
+    const form = document.getElementById("list-form");
+    const msg = document.getElementById("list-msg");
+    if (!configured) {
+      form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+      show(msg, "The email list opens soon.", "info");
+    }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("list-email").value.trim();
+      if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) return show(msg, "That email address doesn't look right.");
+      try {
+        await joinEmailList(email, "download");
+        form.reset();
+        show(msg, "You're on the list. Thanks!", "info");
+      } catch (err) { show(msg, message(err)); }
+    });
+  </script>
 </body>
 </html>
