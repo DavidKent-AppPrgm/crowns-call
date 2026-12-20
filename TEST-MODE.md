@@ -25,7 +25,7 @@ Firebase Emulator Suite. Nothing leaves your PC, and nothing costs money.
 ## How it switches
 
 `js/account.js` uses test mode whenever the page address is `localhost` or `127.0.0.1`.
-The live site (github.io) never uses it. When you're ready for a beta, follow the setup
+The live site (crownscallgames.com) never uses it. When you're ready for a beta, follow the setup
 guide to make the real Firebase project and fill in `js/firebase-config.js`.
 Test mode keeps working on your PC after that, so you can test without touching real players.
 
