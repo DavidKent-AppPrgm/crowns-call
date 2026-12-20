@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your account — Crown's Call</title>
+  <meta name="description" content="Manage your Crown's Call account.">
+  <meta name="theme-color" content="#110e0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=accounts1">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 23 L8 11 L12.5 16.5 L16 7 L19.5 16.5 L24 11 L27 23 Z" fill="#e7c98a"/>
+        <rect x="5" y="23" width="22" height="3" fill="#e25b3a"/>
+      </svg>
+      Crown's Call
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span class="sr">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="books/">Books</a>
+      <a href="about.html">About</a>
+      <a href="account.html" class="nav-account" aria-current="page">Account</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <div class="wrap auth-wrap">
+      <p class="eyebrow kicker">Account</p>
+      <h1 class="auth-title">Your account</h1>
+      <p class="form-msg" id="not-ready" data-kind="info" hidden>Accounts are not open yet. Check back soon.</p>
+      <p class="lede" id="loading">Loading…</p>
+      <div id="signed-out" hidden>
+        <p class="lede">You're not logged in.</p>
+        <div class="hero-actions">
+          <a class="button" href="login.html">Log in</a>
+          <a class="button button-ghost" href="signup.html">Create an account</a>
+        </div>
+      </div>
+      <div id="signed-in" hidden>
+        <section class="card auth-form">
+          <h3 id="who"></h3>
+          <p id="email-line"></p>
+          <p id="verify-line" hidden>Your email isn't confirmed yet. <button class="linklike" type="button" id="resend">Send the link again</button></p>
+          <label class="check"><input type="checkbox" id="newsletter"> <span>Email me news about the game and the books.</span></label>
+          <p class="form-msg" id="msg" role="status" hidden></p>
+          <div class="hero-actions">
+            <a class="button" href="download.html">Get the launcher</a>
+            <button class="button button-ghost" type="button" id="signout">Log out</button>
+          </div>
+        </section>
+        <section class="card auth-form danger">
+          <h3>Delete your account</h3>
+          <p>This removes your account and everything stored with it. It can't be undone. Type <strong>DELETE</strong> to confirm.</p>
+          <input id="confirm-delete" type="text" autocomplete="off" aria-label="Type DELETE to confirm">
+          <p class="form-msg" id="del-msg" role="alert" hidden></p>
+          <button class="button button-danger" type="button" id="delete">Delete my account</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Crown's Call is in development.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://davidkentdeveloper.com/">David Kent</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
+    </nav>
+  </footer>
+  <script src="site.js?v=accounts1"></script>
+  <script type="module">
+    import { configured, fb, loadProfile, saveProfile, message, show } from "./js/account.js";
+    const $ = (id) => document.getElementById(id);
+    if (!configured) {
+      $("loading").hidden = true;
+      $("not-ready").hidden = false;
+    } else {
+      const { a, s, auth, db } = await fb();
+      a.onAuthStateChanged(auth, async (user) => {
+        $("loading").hidden = true;
+        $("signed-out").hidden = !!user;
+        $("signed-in").hidden = !user;
+        if (!user) return;
+        $("who").textContent = user.displayName || "Player";
+        $("email-line").textContent = user.email || "";
+        $("verify-line").hidden = user.emailVerified;
+        try {
+          const profile = await loadProfile(user);
+          $("newsletter").checked = !!profile.newsletter;
+        } catch (err) { show($("msg"), message(err)); }
+      });
+
+      $("newsletter").addEventListener("change", async (e) => {
+        try {
+          await saveProfile(auth.currentUser, { newsletter: e.target.checked });
+          show($("msg"), e.target.checked ? "You'll get our news by email." : "You won't get news emails.", "info");
+        } catch (err) { show($("msg"), message(err)); }
+      });
+
+      $("resend").addEventListener("click", async () => {
+        try {
+          await a.sendEmailVerification(auth.currentUser);
+          show($("msg"), "Sent. Check your inbox.", "info");
+        } catch (err) { show($("msg"), message(err)); }
+      });
+
+      $("signout").addEventListener("click", () => a.signOut(auth));
+
+      $("delete").addEventListener("click", async () => {
+        if ($("confirm-delete").value.trim() !== "DELETE") return show($("del-msg"), "Type DELETE in the box first.");
+        const user = auth.currentUser;
+        // Firebase only deletes accounts that signed in within the last few minutes.
+        if (Date.now() - Date.parse(user.metadata.lastSignInTime) > 4 * 60 * 1000) {
+          return show($("del-msg"), "For your safety, log out and log back in, then delete your account within a few minutes.");
+        }
+        try {
+          await s.deleteDoc(s.doc(db, "users", user.uid));
+          await a.deleteUser(user);
+          location.href = "index.html";
+        } catch (err) { show($("del-msg"), message(err)); }
+      });
+    }
+  </script>
+</body>
+</html>
