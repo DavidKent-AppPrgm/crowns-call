@@ -1,15 +1,26 @@
 // Crown's Call accounts: shared helpers for sign-up, log-in, account and
 // the game launcher hand-off. One account works on the website and in the launcher.
-import { firebaseConfig, configured } from "./firebase-config.js";
+import { firebaseConfig, configured as liveConfigured } from "./firebase-config.js";
 
 const V = "13.5.1";
 const CDN = `https://www.gstatic.com/firebasejs/${V}`;
 
+// TEST MODE: when the site is opened from this PC (localhost), it talks to the
+// free Firebase Emulator Suite started by test-mode.bat, never to a real
+// Firebase project. Test accounts live only on this PC. See TEST-MODE.md.
+export const testMode = ["localhost", "127.0.0.1"].includes(location.hostname);
+const TEST_CONFIG = {
+  apiKey: "demo-key",
+  authDomain: "demo-crowns-call.firebaseapp.com",
+  projectId: "demo-crowns-call",
+  appId: "demo-app",
+};
+
+export const configured = testMode || liveConfigured;
+
 let cache = null;
 
-export { configured };
-
-// Loads Firebase only once, and only when the config has been filled in.
+// Loads Firebase only once, and only when there is somewhere to connect.
 export async function fb() {
   if (!configured) throw Object.assign(new Error("not-configured"), { code: "not-configured" });
   if (cache) return cache;
@@ -18,14 +29,27 @@ export async function fb() {
     import(`${CDN}/firebase-auth.js`),
     import(`${CDN}/firebase-firestore.js`),
   ]);
-  const instance = app.initializeApp(firebaseConfig);
-  cache = {
-    a: auth,
-    s: store,
-    auth: auth.getAuth(instance),
-    db: store.getFirestore(instance),
-  };
+  const instance = app.initializeApp(testMode ? TEST_CONFIG : firebaseConfig);
+  const a = auth.getAuth(instance);
+  const db = store.getFirestore(instance);
+  if (testMode) {
+    auth.connectAuthEmulator(a, "http://127.0.0.1:9099", { disableWarnings: true });
+    store.connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  }
+  cache = { a: auth, s: store, auth: a, db };
   return cache;
+}
+
+// A small banner so nobody mistakes test mode for the real thing.
+if (testMode) {
+  const show = () => {
+    const bar = document.createElement("p");
+    bar.className = "test-banner";
+    bar.textContent = "Test mode: accounts and emails here are pretend and stay on this PC.";
+    document.body.prepend(bar);
+  };
+  if (document.body) show();
+  else addEventListener("DOMContentLoaded", show);
 }
 
 // ---- Launcher hand-off -------------------------------------------------

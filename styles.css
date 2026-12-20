@@ -1330,3 +1330,13 @@ th {
 .download-page {
   padding-bottom: 4.5rem;
 }
+
+.test-banner {
+  margin: 0;
+  padding: 0.45rem 6vw;
+  background: #3a2a12;
+  border-bottom: 1px solid var(--gold-dim);
+  color: var(--gold);
+  font-size: 0.95rem;
+  text-align: center;
+}
