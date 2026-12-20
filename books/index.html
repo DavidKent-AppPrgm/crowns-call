@@ -1,37 +1,107 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crown's Call — Library</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
-<style>
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#3a2f25,#14100c 70%);color:#eadfcd;
-  font-family:"EB Garamond","Palatino Linotype",Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:4rem 1.5rem}
-h1{margin-bottom:3rem!important;font-family:Cinzel,Georgia,serif;letter-spacing:.35em;font-weight:700;margin:0;font-size:clamp(1.6rem,4vw,2.6rem);text-align:center}
-.sub{font-style:italic;opacity:.7;margin:.6rem 0 3rem;text-align:center}
-.shelf{display:flex;flex-direction:column;gap:1.8rem;width:min(1150px,100%)}
-.row{display:flex;justify-content:center;gap:1.6rem}
-.row a.bk{flex:0 0 calc((100% - 4 * 1.6rem) / 5 - 1px);min-width:0}
-@media (max-width:820px){.row{flex-wrap:wrap}.row a.bk{flex-basis:150px}}
-a.bk{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3;padding:1.4rem 1.1rem;border-radius:4px 10px 10px 4px;
-  color:#fff;text-decoration:none;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 35%,#000));
-  box-shadow:inset 6px 0 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.5);transition:transform .25s,box-shadow .25s;overflow:hidden}
-a.bk:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:inset 6px 0 0 rgba(0,0,0,.25),0 22px 40px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--g) 50%,transparent)}
-a.bk.light{color:#2a241f}
-.no{font-family:Cinzel,serif;font-size:.68rem;letter-spacing:.3em;opacity:.8}
-.gem{width:16px;height:16px;transform:rotate(45deg);background:var(--g);box-shadow:0 0 14px 3px var(--g);margin:0 auto}
-.t{font-family:Cinzel,serif;font-weight:700;font-size:1.35rem;letter-spacing:.08em;text-align:center;line-height:1.2}
-.s{font-style:italic;text-align:center;opacity:.85;font-size:.95rem}
-.w{font-family:Cinzel,serif;font-size:.62rem;letter-spacing:.15em;text-align:center;opacity:.75}
-.home{position:absolute;top:1.1rem;left:1.3rem;font-family:Cinzel,serif;font-size:.8rem;letter-spacing:.15em;color:#e7c98a;text-decoration:none;opacity:.8}
-.home:hover{opacity:1;text-decoration:underline}
-</style></head><body>
-<a class="home" href="https://davidkent-appprgm.github.io/crowns-call/">&larr; Crown's Call site</a>
-<h1>CROWN'S CALL</h1>
-<div class="shelf"><div class="row"><a class="bk" href="Fire - Fire &amp; Brimstone.html" data-magic="fire" style="--c:#a8261b;--g:#ff7a3d"><div class="no">FIRE</div><div class="gem"></div><div><div class="t">Fire &amp; Brimstone</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk" href="Water - Undertow.html" data-magic="water" style="--c:#1d5a9e;--g:#4aa3ff"><div class="no">WATER</div><div class="gem"></div><div><div class="t">Undertow</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk" href="Earth - Bedrock.html" data-magic="earth" style="--c:#7a5230;--g:#b07a45"><div class="no">EARTH</div><div class="gem"></div><div><div class="t">Bedrock</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk light" href="Air - Windborne.html" data-magic="air" style="--c:#c9d3dc;--g:#ffffff"><div class="no">AIR</div><div class="gem"></div><div><div class="t">Windborne</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk" href="Nature - Rootbound.html" data-magic="nature" style="--c:#3a7334;--g:#6fd35c"><div class="no">NATURE</div><div class="gem"></div><div><div class="t">Rootbound</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a></div><div class="row"><a class="bk light" href="Light - Dawnbearer.html" data-magic="light" style="--c:#e8c547;--g:#ffd84a"><div class="no">LIGHT</div><div class="gem"></div><div><div class="t">Dawnbearer</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk" href="Dark - Unlit.html" data-magic="dark" style="--c:#1c1a1e;--g:#5a5560"><div class="no">DARK</div><div class="gem"></div><div><div class="t">Unlit</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk" href="Soul - Crown&#x27;s Call.html" data-magic="soul" style="--c:#c2630f;--g:#ff9a3d"><div class="no">SOUL</div><div class="gem"></div><div><div class="t">Crown&#x27;s Call</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a>
-<a class="bk" href="Arcane - The Caller&#x27;s Ledger.html" data-magic="arcane" style="--c:#663a9c;--g:#a46bff"><div class="no">ARCANE</div><div class="gem"></div><div><div class="t">The Caller&#x27;s Ledger</div><div class="s">A Crown&#39;s Call Series</div></div><div class="w">Chapter One &middot; free preview</div></a></div></div>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Books — Crown's Call</title>
+  <meta name="description" content="The Crown's Call book series: nine books, one for each element. Read Chapter One of each for free.">
+  <meta name="theme-color" content="#110e0b">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=accounts2">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 23 L8 11 L12.5 16.5 L16 7 L19.5 16.5 L24 11 L27 23 Z" fill="#e7c98a"/>
+        <rect x="5" y="23" width="22" height="3" fill="#e25b3a"/>
+      </svg>
+      Crown's Call
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span class="sr">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../download.html">Download</a>
+      <a href="../wiki.html">Wiki</a>
+      <a href="../books/" aria-current="page">Books</a>
+      <a href="../about.html">About</a>
+      <a href="../account.html" class="nav-account">Account</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- Site-owned page. Do not replace with the books repo's Reader/index.html. -->
+    <div class="wrap books-page">
+      <p class="eyebrow kicker">Books</p>
+      <h1 class="auth-title">The Crown's Call books</h1>
+      <p class="lede">Nine books, one for each element of the world. Read Chapter One of each for free.</p>
+      <div class="bookshelf">
+        <a class="bk" href="Fire - Fire &amp; Brimstone.html" style="--c:#a8261b;--g:#ff7a3d">
+          <span class="bk-no">FIRE</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Fire &amp; Brimstone</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk" href="Water - Undertow.html" style="--c:#1d5a9e;--g:#4aa3ff">
+          <span class="bk-no">WATER</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Undertow</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk" href="Earth - Bedrock.html" style="--c:#7a5230;--g:#b07a45">
+          <span class="bk-no">EARTH</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Bedrock</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk light" href="Air - Windborne.html" style="--c:#c9d3dc;--g:#ffffff">
+          <span class="bk-no">AIR</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Windborne</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk" href="Nature - Rootbound.html" style="--c:#3a7334;--g:#6fd35c">
+          <span class="bk-no">NATURE</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Rootbound</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk light" href="Light - Dawnbearer.html" style="--c:#e8c547;--g:#ffd84a">
+          <span class="bk-no">LIGHT</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Dawnbearer</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk" href="Dark - Unlit.html" style="--c:#1c1a1e;--g:#5a5560">
+          <span class="bk-no">DARK</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Unlit</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk" href="Soul - Crown&#x27;s Call.html" style="--c:#c2630f;--g:#ff9a3d">
+          <span class="bk-no">SOUL</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">Crown&#x27;s Call</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+        <a class="bk" href="Arcane - The Caller&#x27;s Ledger.html" style="--c:#663a9c;--g:#a46bff">
+          <span class="bk-no">ARCANE</span><span class="bk-gem" aria-hidden="true"></span>
+          <span><span class="bk-t">The Caller&#x27;s Ledger</span><span class="bk-s">A Crown&#39;s Call Series</span></span>
+          <span class="bk-w">Chapter One &middot; free preview</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Crown's Call is in development.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://davidkentdeveloper.com/">David Kent</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
+    </nav>
+  </footer>
+  <script src="../site.js?v=accounts1"></script>
+
+</body>
+</html>

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=accounts1">
+  <link rel="stylesheet" href="styles.css?v=accounts2">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -40,27 +40,42 @@
 
     <div class="wrap prose download-page">
       <p class="eyebrow kicker">Download</p>
-      <h1>Download the game</h1>
-      <p class="lede">Get the Crown's Call launcher. You don't need an account to download it.</p>
-      <p>The launcher installs the game and keeps it up to date. When you open it, you'll log in with your Crown's Call account. If you don't have one yet, the launcher sends you to the same sign-up page this website uses.</p>
+      <h1>Download the launcher</h1>
+      <p class="lede">The Crown's Call launcher installs the game, keeps it up to date, and signs you in. You don't need an account to download it.</p>
 
-      <article class="card download-choice">
-        <h3>Windows</h3>
+      <article class="card download-choice launcher-card">
+        <h3>Crown's Call Launcher for Windows</h3>
         <p id="launcher-status">Checking for the latest launcher…</p>
-        <a class="button" id="launcher-link" href="#" hidden>Download for Windows</a>
-        <div class="button is-disabled" id="launcher-none">Not available yet</div>
+        <a class="button" id="launcher-link" href="#" hidden>Download Launcher</a>
+        <div class="button is-disabled" id="launcher-none">Coming soon</div>
         <p class="field-hint" id="launcher-meta" hidden></p>
       </article>
 
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Download and install</strong> the launcher. Windows 10 and 11.</li>
+        <li><strong>Log in</strong> when the launcher opens. It uses your Crown's Call account. No account yet? It sends you to the <a href="signup.html">sign-up page</a>.</li>
+        <li><strong>Play.</strong> The launcher downloads the game and keeps it up to date.</li>
+      </ol>
+
       <h2>Get news by email</h2>
-      <p>Want to know when the launcher is ready, or when a new book comes out? Leave your email. No account needed.</p>
-      <form class="inline-form" id="list-form" novalidate>
-        <label class="sr" for="list-email">Email</label>
-        <input id="list-email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <button class="button" type="submit">Sign me up</button>
-      </form>
+      <div id="news-guest">
+        <p>Want to know when the launcher is ready, or when a new book comes out? Leave your email. No account needed.</p>
+        <form class="inline-form" id="list-form" novalidate>
+          <label class="sr" for="list-email">Email</label>
+          <input id="list-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <button class="button" type="submit">Sign me up</button>
+        </form>
+        <p class="field-hint">We only use your email to send Crown's Call news. See the <a href="privacy.html">privacy policy</a>.</p>
+      </div>
+      <div id="news-on" hidden>
+        <p>You're signed up. We'll send news to <strong class="news-email"></strong>. <a href="account-settings.html#news">Change this in account settings</a>.</p>
+      </div>
+      <div id="news-off" hidden>
+        <p>News emails are off for your account (<strong class="news-email"></strong>).</p>
+        <button class="button" type="button" id="news-turn-on">Send me news</button>
+      </div>
       <p class="form-msg" id="list-msg" role="status" hidden></p>
-      <p class="field-hint">We only use your email to send Crown's Call news. See the <a href="privacy.html">privacy policy</a>.</p>
     </div>
   </main>
 
@@ -74,39 +89,62 @@
   </footer>
   <script src="site.js?v=accounts1"></script>
   <script type="module">
-    import { configured, joinEmailList, message, show } from "./js/account.js";
+    import { configured, fb, loadProfile, saveProfile, joinEmailList, message, show } from "./js/account.js";
+    const $ = (id) => document.getElementById(id);
 
-    // The launcher is published as a GitHub Release. Any .exe on the newest
-    // release becomes the download button. No release yet = "Not available yet".
+    // The launcher is published as a GitHub Release. Any .exe or .msi on the
+    // newest release becomes the download button. No release yet = "Coming soon".
     const RELEASES = "https://api.github.com/repos/DavidKent-AppPrgm/crowns-call/releases/latest";
-    const status = document.getElementById("launcher-status");
-    try {
-      const res = await fetch(RELEASES, { headers: { Accept: "application/vnd.github+json" } });
-      if (!res.ok) throw new Error(res.status);
-      const release = await res.json();
-      const exe = (release.assets || []).find((x) => /\.(exe|msi)$/i.test(x.name));
-      if (!exe) throw new Error("no exe");
-      const link = document.getElementById("launcher-link");
-      link.href = exe.browser_download_url;
-      link.hidden = false;
-      document.getElementById("launcher-none").hidden = true;
-      status.textContent = "The launcher for Windows 10 and 11.";
-      const meta = document.getElementById("launcher-meta");
-      meta.textContent = `Version ${release.tag_name} · ${(exe.size / 1048576).toFixed(1)} MB`;
-      meta.hidden = false;
-    } catch (_) {
-      status.textContent = "The launcher isn't posted yet. Join the email list below to hear when it is.";
-    }
+    (async () => {
+      try {
+        const res = await fetch(RELEASES, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error(res.status);
+        const release = await res.json();
+        const exe = (release.assets || []).find((x) => /\.(exe|msi)$/i.test(x.name));
+        if (!exe) throw new Error("no installer");
+        $("launcher-link").href = exe.browser_download_url;
+        $("launcher-link").hidden = false;
+        $("launcher-none").hidden = true;
+        $("launcher-status").textContent = "The latest launcher, ready to install.";
+        $("launcher-meta").textContent = `Version ${release.tag_name} · ${(exe.size / 1048576).toFixed(1)} MB`;
+        $("launcher-meta").hidden = false;
+      } catch (_) {
+        $("launcher-status").textContent = "The launcher is still being built. Sign up for news below to hear the moment it's ready.";
+      }
+    })();
 
-    const form = document.getElementById("list-form");
-    const msg = document.getElementById("list-msg");
+    const msg = $("list-msg");
+    const form = $("list-form");
     if (!configured) {
       form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
       show(msg, "The email list opens soon.", "info");
+    } else {
+      const { a, auth } = await fb();
+      // Logged in? Show their account's news setting instead of the guest form.
+      a.onAuthStateChanged(auth, async (user) => {
+        show(msg, "");
+        if (!user) {
+          $("news-guest").hidden = false; $("news-on").hidden = true; $("news-off").hidden = true;
+          return;
+        }
+        document.querySelectorAll(".news-email").forEach((el) => (el.textContent = user.email));
+        let on = false;
+        try { on = !!(await loadProfile(user)).newsletter; } catch (_) {}
+        $("news-guest").hidden = true;
+        $("news-on").hidden = !on;
+        $("news-off").hidden = on;
+      });
+      $("news-turn-on").addEventListener("click", async () => {
+        try {
+          await saveProfile(auth.currentUser, { newsletter: true });
+          $("news-off").hidden = true; $("news-on").hidden = false;
+        } catch (err) { show(msg, message(err)); }
+      });
     }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("list-email").value.trim();
+      const email = $("list-email").value.trim();
       if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) return show(msg, "That email address doesn't look right.");
       try {
         await joinEmailList(email, "download");

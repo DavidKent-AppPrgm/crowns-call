@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account settings — Crown's Call</title>
+  <meta name="description" content="Change your Crown's Call account settings.">
+  <meta name="theme-color" content="#110e0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=accounts2">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 23 L8 11 L12.5 16.5 L16 7 L19.5 16.5 L24 11 L27 23 Z" fill="#e7c98a"/>
+        <rect x="5" y="23" width="22" height="3" fill="#e25b3a"/>
+      </svg>
+      Crown's Call
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span class="sr">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="download.html">Download</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="books/">Books</a>
+      <a href="about.html">About</a>
+      <a href="account.html" class="nav-account" aria-current="page">Account</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <div class="wrap account-wrap">
+      <p class="eyebrow kicker"><a href="account.html">Account</a> / Settings</p>
+      <h1 class="auth-title">Account settings</h1>
+      <p class="form-msg" id="not-ready" data-kind="info" hidden>Accounts are not open yet. Check back soon.</p>
+      <p class="lede" id="loading">Loading…</p>
+      <div id="signed-out" hidden>
+        <p class="lede">You're not logged in.</p>
+        <div class="hero-actions"><a class="button" href="login.html">Log in</a></div>
+      </div>
+
+      <div id="signed-in" class="settings" hidden>
+        <form class="card panel auth-form" id="name-form" novalidate>
+          <h3>Display name</h3>
+          <label for="name">Name shown to other players</label>
+          <input id="name" type="text" maxlength="40" autocomplete="nickname">
+          <p class="form-msg" id="name-msg" role="status" hidden></p>
+          <button class="button" type="submit">Save name</button>
+        </form>
+
+        <form class="card panel auth-form" id="news-form" novalidate>
+          <h3 id="news">News emails</h3>
+          <label class="check"><input type="checkbox" id="newsletter"> <span>Email me news about the game and the books.</span></label>
+          <p class="form-msg" id="news-msg" role="status" hidden></p>
+        </form>
+
+        <form class="card panel auth-form" id="email-form" novalidate>
+          <h3>Change email</h3>
+          <p>Current email: <strong id="cur-email"></strong></p>
+          <label for="new-email">New email</label>
+          <input id="new-email" type="email" autocomplete="email">
+          <div class="needs-password">
+            <label for="email-pw">Current password</label>
+            <input id="email-pw" type="password" autocomplete="current-password">
+          </div>
+          <p class="field-hint">We'll send a link to the new address. The change happens when you click it.</p>
+          <p class="form-msg" id="email-msg" role="status" hidden></p>
+          <button class="button" type="submit">Send confirmation link</button>
+        </form>
+
+        <form class="card panel auth-form" id="pw-form" novalidate>
+          <h3>Change password</h3>
+          <div id="pw-google" hidden>
+            <p>You sign in with Google, so there's no password to change here. Manage it in your Google account.</p>
+          </div>
+          <div id="pw-fields">
+            <label for="pw-current">Current password</label>
+            <input id="pw-current" type="password" autocomplete="current-password">
+            <label for="pw-new">New password</label>
+            <input id="pw-new" type="password" autocomplete="new-password" minlength="8">
+            <label for="pw-confirm">Type the new password again</label>
+            <input id="pw-confirm" type="password" autocomplete="new-password" minlength="8">
+            <p class="field-hint">At least 8 characters. <button class="linklike" type="button" id="pw-reset">Forgot your current password? Email me a reset link.</button></p>
+            <p class="form-msg" id="pw-msg" role="status" hidden></p>
+            <button class="button" type="submit">Change password</button>
+          </div>
+        </form>
+
+        <details class="card panel danger-zone">
+          <summary>Delete account</summary>
+          <form class="auth-form" id="del-form" novalidate>
+            <p>This permanently removes your account and everything stored with it, here and in the launcher. It can't be undone.</p>
+            <div class="needs-password">
+              <label for="del-pw">Current password</label>
+              <input id="del-pw" type="password" autocomplete="current-password">
+            </div>
+            <label for="del-confirm">Type DELETE to confirm</label>
+            <input id="del-confirm" type="text" autocomplete="off">
+            <p class="form-msg" id="del-msg" role="alert" hidden></p>
+            <button class="button button-danger" type="submit">Delete my account</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Crown's Call is in development.</p>
+    <nav aria-label="Elsewhere">
+      <a href="https://davidkentdeveloper.com/">David Kent</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
+    </nav>
+  </footer>
+  <script src="site.js?v=accounts1"></script>
+  <script type="module">
+    import { configured, fb, loadProfile, saveProfile, message, show } from "./js/account.js";
+    const $ = (id) => document.getElementById(id);
+    if (!configured) {
+      $("loading").hidden = true;
+      $("not-ready").hidden = false;
+    } else {
+      const { a, s, auth, db } = await fb();
+      let usesPassword = false;
+
+      a.onAuthStateChanged(auth, async (user) => {
+        $("loading").hidden = true;
+        $("signed-out").hidden = !!user;
+        $("signed-in").hidden = !user;
+        if (!user) return;
+        usesPassword = user.providerData.some((p) => p.providerId === "password");
+        $("name").value = user.displayName || "";
+        $("cur-email").textContent = user.email || "";
+        $("pw-google").hidden = usesPassword;
+        $("pw-fields").hidden = !usesPassword;
+        document.querySelectorAll(".needs-password").forEach((el) => (el.hidden = !usesPassword));
+        try { $("newsletter").checked = !!(await loadProfile(user)).newsletter; } catch (_) {}
+        if (location.hash === "#news") $("news").scrollIntoView();
+      });
+
+      // Firebase asks for a fresh sign-in before email, password or delete changes.
+      async function confirmIdentity(password) {
+        const user = auth.currentUser;
+        if (usesPassword) {
+          if (!password) throw Object.assign(new Error(), { code: "need-password" });
+          await a.reauthenticateWithCredential(user, a.EmailAuthProvider.credential(user.email, password));
+        } else {
+          await a.reauthenticateWithPopup(user, new a.GoogleAuthProvider());
+        }
+      }
+      const msg = (err) => err.code === "need-password" ? "Enter your current password." : message(err);
+
+      $("name-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("name").value.trim();
+        if (!name) return show($("name-msg"), "Choose a display name.");
+        try {
+          await a.updateProfile(auth.currentUser, { displayName: name });
+          await saveProfile(auth.currentUser, { displayName: name });
+          show($("name-msg"), "Saved.", "info");
+        } catch (err) { show($("name-msg"), msg(err)); }
+      });
+
+      $("newsletter").addEventListener("change", async (e) => {
+        try {
+          await saveProfile(auth.currentUser, { newsletter: e.target.checked });
+          show($("news-msg"), e.target.checked ? "You'll get our news by email." : "You won't get news emails.", "info");
+        } catch (err) { show($("news-msg"), msg(err)); }
+      });
+
+      $("email-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("new-email").value.trim();
+        if (!email) return show($("email-msg"), "Type your new email address.");
+        show($("email-msg"), "Working…", "info");
+        try {
+          await confirmIdentity($("email-pw").value);
+          await a.verifyBeforeUpdateEmail(auth.currentUser, email);
+          $("email-form").reset();
+          show($("email-msg"), `We sent a link to ${email}. Click it to finish the change. Until then, keep using your current email.`, "info");
+        } catch (err) { show($("email-msg"), msg(err)); }
+      });
+
+      $("pw-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const next = $("pw-new").value;
+        if (next.length < 8) return show($("pw-msg"), "Use a new password of at least 8 characters.");
+        if (next !== $("pw-confirm").value) return show($("pw-msg"), "The two new passwords don't match.");
+        show($("pw-msg"), "Working…", "info");
+        try {
+          await confirmIdentity($("pw-current").value);
+          await a.updatePassword(auth.currentUser, next);
+          $("pw-form").reset();
+          show($("pw-msg"), "Password changed.", "info");
+        } catch (err) { show($("pw-msg"), msg(err)); }
+      });
+
+      $("pw-reset").addEventListener("click", async () => {
+        try {
+          await a.sendPasswordResetEmail(auth, auth.currentUser.email);
+          show($("pw-msg"), `We sent a reset link to ${auth.currentUser.email}.`, "info");
+        } catch (err) { show($("pw-msg"), msg(err)); }
+      });
+
+      $("del-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if ($("del-confirm").value.trim() !== "DELETE") return show($("del-msg"), "Type DELETE in the box first.");
+        show($("del-msg"), "Working…", "info");
+        try {
+          await confirmIdentity($("del-pw").value);
+          const user = auth.currentUser;
+          await s.deleteDoc(s.doc(db, "users", user.uid));
+          await a.deleteUser(user);
+          location.href = "index.html";
+        } catch (err) { show($("del-msg"), msg(err)); }
+      });
+    }
+  </script>
+</body>
+</html>
