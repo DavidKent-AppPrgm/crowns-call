@@ -5,10 +5,10 @@
 // What keeps accounts safe is Firebase Authentication itself plus the
 // Firestore security rules in firebase/firestore.rules.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyA_uJqdE3ff9H8uyAw2XBJhb48ZrPYFclE",
+  authDomain: "crowns-call-db.firebaseapp.com",
+  projectId: "crowns-call-db",
+  appId: "1:503980328147:web:0b041791e8aa4454f60026",
 };
 
 export const configured = !firebaseConfig.apiKey.startsWith("PASTE");
