@@ -55,7 +55,9 @@
         <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-hint">
         <p class="field-hint" id="pw-hint">At least 8 characters.</p>
 
-        <label class="check"><input type="checkbox" id="age" required> <span>I am 13 or older.</span></label>
+        <label for="birth-year">Year of birth</label>
+        <input id="birth-year" name="birth-year" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="bday-year" placeholder="YYYY" required aria-describedby="year-hint">
+        <p class="field-hint" id="year-hint">Only used to check your age. We don't save it.</p>
         <label class="check"><input type="checkbox" id="newsletter"> <span>Email me news about the game and the books. You can stop any time.</span></label>
         <label class="check"><input type="checkbox" id="agree" required> <span>I have read the <a href="privacy.html">privacy policy</a>.</span></label>
 
@@ -88,8 +90,22 @@
       form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
     }
 
+    // Neutral age screen (US children's privacy law, COPPA). The year is never saved.
+    const UNDER_13 = "Sorry, you need to be 13 or older to make a Crown's Call account. You can still read the books and the wiki!";
+    if (localStorage.getItem("cc-age-block")) {
+      show(msg, UNDER_13);
+      form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+    }
     function checks() {
-      if (!document.getElementById("age").checked) return "You must be 13 or older to make an account.";
+      const yearText = document.getElementById("birth-year").value.trim();
+      const year = Number(yearText);
+      const now = new Date().getFullYear();
+      if (!/^\d{4}$/.test(yearText) || year < now - 120 || year > now) return "Enter the year you were born, like 2005.";
+      if (now - year < 13) {
+        localStorage.setItem("cc-age-block", "1");
+        form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+        return UNDER_13;
+      }
       if (!document.getElementById("agree").checked) return "Please read the privacy policy and tick the box.";
       return "";
     }
