@@ -1841,3 +1841,9 @@ th {
   color: var(--muted);
   pointer-events: none;
 }
+
+.home-rule {
+  margin: 0 0 3rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
