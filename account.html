@@ -70,9 +70,9 @@
           </section>
 
           <section class="card panel">
-            <h3>News emails</h3>
+            <h3>Email updates</h3>
             <p id="d-news"></p>
-            <a class="text-link" href="account-settings.html#news">Change this in settings</a>
+            <a class="text-link" href="account-settings.html#news">Manage in account settings</a>
           </section>
 
           <section class="card panel">
@@ -127,8 +127,8 @@
         try {
           const profile = await loadProfile(user);
           $("d-news").textContent = profile.newsletter
-            ? "On. We'll email you news about the game and the books."
-            : "Off. You won't get news emails.";
+            ? `You're subscribed. Game and book news goes to ${user.email}.`
+            : "You're not subscribed to game and book news.";
         } catch (err) { show($("msg"), message(err)); }
       });
       $("resend").addEventListener("click", async () => {

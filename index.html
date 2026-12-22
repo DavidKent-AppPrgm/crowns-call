@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=accounts2">
+  <link rel="stylesheet" href="styles.css?v=home1">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,19 @@
         <div class="hero-actions">
           <a class="button" href="download.html">Download Launcher</a>
           <a class="button button-ghost" href="wiki.html">Open the Wiki</a>
+          <a class="button button-ghost" href="books/">Read the Books</a>
+        </div>
+
+        <div class="hero-news" id="home-news">
+          <form class="mini-form" id="home-news-form" novalidate>
+            <label for="home-news-email">Get game and book news by email</label>
+            <div class="mini-row">
+              <input id="home-news-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+              <button class="button" type="submit">Sign me up</button>
+            </div>
+          </form>
+          <p class="mini-done" id="home-news-done" hidden></p>
+          <p class="form-msg" id="home-news-msg" role="status" hidden></p>
         </div>
       </section>
 
@@ -63,6 +76,65 @@
           <h2>Write your legacy</h2>
           <p>Gather resources to build up your kingdom and earn your peoples favor.</p>
         </article>
+      </section>
+
+      <section class="home-books" aria-labelledby="home-books-title">
+        <div class="home-books-text">
+          <p class="eyebrow">The Books</p>
+          <h2 id="home-books-title">Nine crowns. Nine books.</h2>
+          <p>Every element of the world has its own crown, and its own story of the one it calls. Pull a book off the shelf and read Chapter One free.</p>
+          <a class="text-link" href="books/">See all the books</a>
+        </div>
+        <div class="shelf-wrap">
+          <div class="shelf" role="list">
+          <a class="spine" href="books/Fire - Fire &amp; Brimstone.html" style="--c:#a8261b;--g:#ff7a3d">
+            <span class="spine-el">Fire</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Fire &amp; Brimstone</span>
+          </a>
+          <a class="spine" href="books/Water - Undertow.html" style="--c:#1d5a9e;--g:#4aa3ff">
+            <span class="spine-el">Water</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Undertow</span>
+          </a>
+          <a class="spine" href="books/Earth - Bedrock.html" style="--c:#7a5230;--g:#b07a45">
+            <span class="spine-el">Earth</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Bedrock</span>
+          </a>
+          <a class="spine light" href="books/Air - Windborne.html" style="--c:#c9d3dc;--g:#ffffff">
+            <span class="spine-el">Air</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Windborne</span>
+          </a>
+          <a class="spine" href="books/Nature - Rootbound.html" style="--c:#3a7334;--g:#6fd35c">
+            <span class="spine-el">Nature</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Rootbound</span>
+          </a>
+          <a class="spine light" href="books/Light - Dawnbearer.html" style="--c:#e8c547;--g:#ffd84a">
+            <span class="spine-el">Light</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Dawnbearer</span>
+          </a>
+          <a class="spine" href="books/Dark - Unlit.html" style="--c:#2a272d;--g:#8a8094">
+            <span class="spine-el">Dark</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Unlit</span>
+          </a>
+          <a class="spine" href="books/Soul - Crown&#x27;s Call.html" style="--c:#c2630f;--g:#ff9a3d">
+            <span class="spine-el">Soul</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">Crown&#x27;s Call</span>
+          </a>
+          <a class="spine" href="books/Arcane - The Caller&#x27;s Ledger.html" style="--c:#663a9c;--g:#a46bff">
+            <span class="spine-el">Arcane</span>
+            <span class="spine-gem" aria-hidden="true"></span>
+            <span class="spine-t">The Caller&#x27;s Ledger</span>
+          </a>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+        </div>
       </section>
 
       <section class="band">
@@ -122,5 +194,36 @@
     </nav>
   </footer>
   <script src="site.js?v=accounts1"></script>
+  <script type="module">
+    import { configured, fb, loadProfile, saveProfile, joinEmailList, message, show } from "./js/account.js";
+    const form = document.getElementById("home-news-form");
+    const done = document.getElementById("home-news-done");
+    const msg = document.getElementById("home-news-msg");
+    const finish = (text) => { form.hidden = true; done.textContent = text; done.hidden = false; show(msg, ""); };
+    if (!configured) {
+      document.getElementById("home-news").hidden = true;
+    } else {
+      const { a, auth } = await fb();
+      let user = null;
+      a.onAuthStateChanged(auth, async (u) => {
+        user = u;
+        if (!u) { form.hidden = false; done.hidden = true; return; }
+        let on = false;
+        try { on = !!(await loadProfile(u)).newsletter; } catch (_) {}
+        if (on) return finish(`You're signed up for news at ${u.email}.`);
+        document.getElementById("home-news-email").value = u.email || "";
+      });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("home-news-email").value.trim();
+        if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) return show(msg, "That email address doesn't look right.");
+        try {
+          if (user && email.toLowerCase() === (user.email || "").toLowerCase()) await saveProfile(user, { newsletter: true });
+          else await joinEmailList(email, "home");
+          finish("You're on the list. Thanks!");
+        } catch (err) { show(msg, message(err)); }
+      });
+    }
+  </script>
 </body>
 </html>
