@@ -73,6 +73,10 @@ p.lead{text-indent:0}
 .cover-hint{margin-top:4em;font-family:var(--caps);font-size:.62em;letter-spacing:.3em;color:var(--muted);opacity:.7}
 .backcover{padding-top:6%}
 .backcover p{text-indent:0;margin-bottom:.8em;font-style:italic}
+.preview-end p.store-cta{text-align:center;text-indent:0;margin-top:1.2em}
+.store-btn{display:inline-block;padding:.55em 1.2em;border:1px solid var(--a);border-radius:4px;color:var(--a);font-family:var(--caps);letter-spacing:.12em;font-size:.85em;text-decoration:none;opacity:.75}
+.store-btn:not(.live){pointer-events:none}
+.store-btn.live{opacity:1;background:var(--a);color:#fff}
 .backcover p.tagline,.preview-end p.tagline{font-style:normal;font-family:var(--caps);text-align:center;letter-spacing:.25em;color:var(--a);margin-top:1.4em}
 .bc-head{font-family:var(--caps);font-weight:500;font-size:.8em;letter-spacing:.35em;text-align:center;color:var(--muted);text-transform:uppercase;margin:0 0 2em}
 .the-end{break-before:column;height:100%;display:flex;align-items:center;justify-content:center}
@@ -288,7 +292,7 @@ mark.edit{background:color-mix(in srgb,var(--glow) 30%,transparent);color:inheri
 <p>Theda Quill.</p>
 <p>Beside it, eight strokes. And beside those, the cup. The right way up.</p>
 </section>
-<section class="chapter preview-end" id="ch2"><header class="ch-head"><div class="ch-num">End of the Preview</div><div class="ch-rule"></div><h2 class="ch-name">The Story Continues</h2></header><p class="lead">That is the end of Chapter One, and the end of this free preview.</p><p>The rest of <em>The Caller&#x27;s Ledger</em> is coming soon as a complete book. Watch the Crown&#8217;s Call site for news of its release.</p><p class="tagline">Answer the Call.</p></section>
+<section class="chapter preview-end" id="ch2"><header class="ch-head"><div class="ch-num">End of the Preview</div><div class="ch-rule"></div><h2 class="ch-name">The Story Continues</h2></header><p class="lead">That is the end of Chapter One, and the end of this free preview.</p><p>The rest of <em>The Caller&#x27;s Ledger</em> is coming soon as a complete book. Watch the Crown&#8217;s Call site for news of its release.</p><p class="store-cta"><a class="store-btn" data-store="arcane" href="https://crownscallgames.com/books/" target="_blank" rel="noopener">Coming soon to Amazon</a></p><p class="tagline">Answer the Call.</p></section>
   </div></div>
   <div class="folio" id="folL"></div><div class="folio" id="folR"></div>
 </div>
@@ -385,7 +389,7 @@ function layout(keep){
   flow.style.transform = 'translateX(0)';
   pages = Math.max(1, Math.ceil((flow.scrollWidth + gap - 2) / step));
   $('#scrub').max = pages - 1;
-  if (keep != null) view = viewOf(blocks[keep] || blocks[0]);
+  if (keep != null && blocks.length) view = viewOf(blocks[keep] || blocks[0]);
   go(view, true);
   requestAnimationFrame(() => flow.classList.remove('instant'));
 }
@@ -511,7 +515,15 @@ addEventListener('touchend', e => { if (tx == null) return; const dx = e.changed
 let wheelLock = false;
 addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 30 || wheelLock) return; wheelLock = true; e.deltaY > 0 ? next() : prev(); setTimeout(() => wheelLock = false, 450); }, {passive:true});
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), msg.length > 40 ? 3500 : 1100); }
-let rt; addEventListener('resize', () => { clearTimeout(rt); const k = anchorBlock(); rt = setTimeout(() => layout(k), 150); });
+let rt, lastW = innerWidth;
+addEventListener('resize', () => {
+  if (!blocks.length) return;   // not laid out yet
+  // A phone keyboard opening or closing only changes the height: don't reflow the whole book for it.
+  const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+  if (typing && innerWidth === lastW) return;
+  lastW = innerWidth;
+  clearTimeout(rt); const k = anchorBlock(); rt = setTimeout(() => layout(k), 150);
+});
 
 function start(){
   blocks = Array.from(flow.querySelectorAll('p, .scene, .ch-head, .cover, .the-end, .bc-head'));
@@ -524,6 +536,14 @@ function start(){
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
 })();
+</script>
+<script src="../js/store-links.js"></script>
+<script>
+// Amazon links live in the game site's js/store-links.js, so one edit there updates every book.
+(function(){ const s = window.CC_STORE || {}; document.querySelectorAll('.store-btn').forEach(a => {
+  const url = s[a.dataset.store] || s.series;
+  if (url) { a.href = url; a.textContent = s[a.dataset.store] && s.preorder && s.preorder[a.dataset.store] ? 'Pre-order on Amazon' : 'Get it on Amazon'; a.classList.add('live'); }
+}); })();
 </script>
 </body>
 </html>

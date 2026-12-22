@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=home1">
+  <link rel="stylesheet" href="styles.css?v=store1">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -65,7 +65,10 @@
           <p class="eyebrow">The Books</p>
           <h2 id="home-books-title">Nine crowns. Nine books.</h2>
           <p>Every element of the world has its own crown, and its own story of the one it calls. Pull a book off the shelf and read Chapter One for free.</p>
-          <a class="text-link" href="books/">See all the books</a>
+          <div class="store-row">
+            <a class="button store-link" data-store="series" href="books/" target="_blank" rel="noopener">Coming soon to Amazon</a>
+            <a class="text-link" href="books/">See all the books</a>
+          </div>
         </div>
         <div class="shelf-wrap">
           <div class="shelf" role="list">
@@ -194,7 +197,8 @@
       <a href="https://github.com/DavidKent-AppPrgm/crowns-call">Source</a>
     </nav>
   </footer>
-  <script src="site.js?v=accounts1"></script>
+  <script src="js/store-links.js"></script>
+  <script src="site.js?v=store1"></script>
   <script type="module">
     import { configured, fb, loadProfile, saveProfile, joinEmailList, message, show } from "./js/account.js";
     const form = document.getElementById("home-news-form");

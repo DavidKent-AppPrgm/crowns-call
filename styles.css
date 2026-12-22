@@ -1825,3 +1825,19 @@ th {
     flex-basis: calc((100% - 1.5rem) / 2);
   }
 }
+
+/* Amazon buttons (see js/store-links.js) */
+.store-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.store-link:not(.live) {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+  pointer-events: none;
+}
