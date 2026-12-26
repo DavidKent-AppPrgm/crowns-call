@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light &amp; Dawnbearer — Crown's Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#a8820f; --accent-night:#f0cf5a; --glow:#ffd84a;
+  --fs:20px; --lh:1.62;
+  --serif:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Constantia,Georgia,serif;
+  --caps:"Cinzel","Trajan Pro","Palatino Linotype",Georgia,serif;
+}
+html[data-theme=paper]{--table:#2b2420;--paper:#f7f1e3;--paper2:#efe6d2;--ink:#2a241f;--muted:#8a7d6b;--a:var(--accent)}
+html[data-theme=sepia]{--table:#3a2e22;--paper:#eadbbd;--paper2:#e0ceaa;--ink:#3b2d1e;--muted:#86704f;--a:var(--accent)}
+html[data-theme=night]{--table:#060606;--paper:#17150f;--paper2:#1d1a14;--ink:#d8cfbf;--muted:#7d7464;--a:var(--accent-night)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 40%, color-mix(in srgb,var(--table) 80%,var(--glow) 20%), var(--table) 70%);
+  color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;transition:background .4s}
+
+/* ---------- chrome ---------- */
+.bar{position:fixed;left:0;right:0;display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem;
+  color:#e9e1d3;font-family:var(--caps);font-size:.78rem;letter-spacing:.12em;z-index:5;transition:opacity .35s,transform .35s}
+.bar.top{top:0} .bar.bottom{bottom:0}
+.bar .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;opacity:.85}
+.bar button,.bar a{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;padding:.35rem .8rem;cursor:pointer;text-decoration:none;letter-spacing:.08em}
+.bar button:hover,.bar a:hover{background:rgba(255,255,255,.16)}
+body.hide-ui .bar.top{opacity:0;transform:translateY(-100%);pointer-events:none}
+body.hide-ui .bar.bottom{opacity:0;transform:translateY(100%);pointer-events:none}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:var(--glow);box-shadow:0 0 8px var(--glow);z-index:6;transition:width .45s}
+#scrub{flex:1;accent-color:var(--glow);max-width:420px}
+
+/* ---------- the book ---------- */
+#book{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:linear-gradient(var(--paper),var(--paper2));border-radius:4px;
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.25),inset 0 0 80px rgba(120,90,40,.08)}
+html[data-theme=night] #book{box-shadow:0 30px 60px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05)}
+#book.spread::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:70px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.10) 42%,rgba(0,0,0,.22) 50%,rgba(0,0,0,.10) 58%,transparent)}
+#viewport{position:absolute;overflow:hidden}
+#flow{height:100%;column-fill:auto;transition:transform .55s cubic-bezier(.22,.7,.2,1);will-change:transform;
+  font-size:var(--fs);line-height:var(--lh);hyphens:auto;-webkit-hyphens:auto;text-align:justify;orphans:2;widows:2}
+#flow.instant{transition:none}
+.folio{position:absolute;bottom:18px;font-family:var(--caps);font-size:.72rem;letter-spacing:.15em;color:var(--muted)}
+.running{position:absolute;top:20px;font-family:var(--caps);font-size:.68rem;letter-spacing:.2em;color:var(--muted);
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- typography ---------- */
+p{margin:0;text-indent:1.4em}
+p.lead{text-indent:0}
+.chapter p.lead:first-of-type::first-letter{float:left;font-family:var(--caps);font-size:3.6em;line-height:.8;
+  padding:.08em .08em 0 0;color:var(--a);font-weight:700}
+.chapter p.lead:first-of-type::first-line{font-variant:small-caps;letter-spacing:.04em}
+.scene{text-align:center;color:var(--a);margin:.9em 0;font-size:.9em;letter-spacing:1em;text-indent:1em;break-after:avoid}
+.chapter,.backcover,.cover{break-before:column}
+.ch-head{text-align:center;padding-top:14%;margin-bottom:2.2em;break-inside:avoid}
+.ch-num{font-family:var(--caps);letter-spacing:.32em;font-size:.72em;color:var(--muted);text-transform:uppercase}
+.ch-rule{width:3.2em;height:2px;margin:.9em auto;background:var(--a);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 60%,transparent)}
+.ch-name{font-family:var(--caps);font-weight:500;font-size:1.45em;line-height:1.25;margin:0;color:var(--ink);letter-spacing:.04em;hyphens:manual}
+.cover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-after:column}
+.cover-series{font-family:var(--caps);letter-spacing:.4em;font-size:.8em;color:var(--muted)}
+.cover-no{font-family:var(--caps);letter-spacing:.3em;font-size:.7em;color:var(--muted);margin-top:.5em}
+.gem{width:26px;height:26px;margin:2.2em auto 1.6em;transform:rotate(45deg);background:var(--a);
+  box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 6px rgba(255,255,255,.5);animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px 9px color-mix(in srgb,var(--glow) 80%,transparent),inset 0 0 6px rgba(255,255,255,.6)}}
+.cover-title{font-family:var(--caps);font-weight:700;font-size:2.6em;letter-spacing:.12em;margin:0;color:var(--a);line-height:1.1;hyphens:manual}
+.cover-sub{font-style:italic;margin-top:.8em;color:var(--muted)}
+.cover-hint{margin-top:4em;font-family:var(--caps);font-size:.62em;letter-spacing:.3em;color:var(--muted);opacity:.7}
+.backcover{padding-top:6%}
+.backcover p{text-indent:0;margin-bottom:.8em;font-style:italic}
+.preview-end p.store-cta{text-align:center;text-indent:0;margin-top:1.2em}
+.store-btn{display:inline-block;padding:.55em 1.2em;border:1px solid var(--a);border-radius:4px;color:var(--a);font-family:var(--caps);letter-spacing:.12em;font-size:.85em;text-decoration:none;opacity:.75}
+.store-btn:not(.live){pointer-events:none}
+.store-btn.live{opacity:1;background:var(--a);color:#fff}
+.backcover p.tagline,.preview-end p.tagline{font-style:normal;font-family:var(--caps);text-align:center;letter-spacing:.25em;color:var(--a);margin-top:1.4em}
+.bc-head{font-family:var(--caps);font-weight:500;font-size:.8em;letter-spacing:.35em;text-align:center;color:var(--muted);text-transform:uppercase;margin:0 0 2em}
+.the-end{break-before:column;height:100%;display:flex;align-items:center;justify-content:center}
+.the-end span{font-family:var(--caps);letter-spacing:.5em;color:var(--a);font-size:1.1em}
+/* ---------- chapter tabs ---------- */
+#book{z-index:3}
+#tabs{position:absolute;left:100%;top:34px;bottom:34px;display:flex;flex-direction:column;gap:5px;z-index:-1}
+#tabs.off{display:none}
+.tab{position:relative;flex:1 1 0;max-height:46px;min-height:14px;width:40px;margin-left:-10px;padding-left:10px;cursor:pointer;
+  border:0;border-radius:0 7px 7px 0;color:#fff;font-family:var(--caps);font-size:.72rem;font-weight:700;letter-spacing:.04em;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--a) 70%,#000),var(--a));
+  box-shadow:3px 2px 6px rgba(0,0,0,.45);transform:translateX(-12px);transition:transform .25s,filter .25s;display:flex;align-items:center;justify-content:center}
+.tab:nth-child(even){filter:brightness(.82)}
+.tab:hover{transform:translateX(-4px);filter:brightness(1.12)}
+.tab.here{transform:translateX(0);filter:none;box-shadow:3px 2px 6px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--glow) 60%,transparent)}
+.tab .tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;pointer-events:none;
+  background:rgba(20,16,12,.94);color:#eadfcd;padding:.4rem .7rem;border-radius:6px;font-weight:500;letter-spacing:.08em;font-size:.72rem;opacity:0;transition:opacity .2s}
+.tab:hover .tip{opacity:1}
+.tab.end{background:linear-gradient(90deg,#3a332b,#5a5046)}
+/* ---------- bookmark ribbon ---------- */
+#ribbon{position:absolute;top:-6px;right:34px;width:24px;height:0;background:var(--a);z-index:4;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 10px),0 100%);transition:height .35s cubic-bezier(.3,1.4,.5,1);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#ribbon.on{height:66px}
+.bar button.marked{background:var(--glow);border-color:var(--glow);color:#1a1410}
+/* ---------- saved places ---------- */
+#marks .mk{display:flex;gap:.5rem;align-items:flex-start;padding:.55rem .6rem;border-radius:6px;cursor:pointer;border-left:2px solid var(--glow);margin-bottom:.35rem;background:rgba(255,255,255,.04)}
+#marks .mk:hover{background:rgba(255,255,255,.09)}
+#marks .mk div{flex:1;min-width:0}
+#marks .mk b{display:block;font-family:var(--caps);font-size:.7rem;letter-spacing:.1em;color:var(--glow);font-weight:500}
+#marks .mk i{display:block;font-size:.95rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#marks .mk small{opacity:.5;font-size:.72rem}
+#marks .mk button{background:none;border:0;color:inherit;opacity:.5;cursor:pointer;font-size:1rem;padding:0 .2rem}
+#marks .mk button:hover{opacity:1}
+#marks .none{opacity:.55;font-style:italic;font-size:.95rem;padding:.2rem .6rem .6rem}
+#drawer h4{font-family:var(--caps);letter-spacing:.22em;font-size:.68rem;opacity:.6;margin:1.4rem 0 .6rem;font-weight:500}
+mark.edit{background:color-mix(in srgb,var(--glow) 30%,transparent);color:inherit;border-radius:3px;padding:0 .15em}
+
+/* ---------- drawer ---------- */
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:#1b1713;color:#e9e1d3;z-index:10;
+  transform:translateX(-102%);transition:transform .35s;padding:1.4rem 1.2rem;overflow:auto;box-shadow:10px 0 40px rgba(0,0,0,.5)}
+#drawer.open{transform:none}
+#drawer h3{font-family:var(--caps);letter-spacing:.25em;font-size:.8rem;color:var(--glow);margin:.2rem 0 1rem}
+#drawer a{display:block;color:inherit;text-decoration:none;padding:.55rem .6rem;border-radius:6px;font-size:1.05rem;border-left:2px solid transparent}
+#drawer a:hover{background:rgba(255,255,255,.06)}
+#drawer a.here{border-left-color:var(--glow);background:rgba(255,255,255,.05)}
+#drawer .opts{margin-top:1.6rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1rem;display:grid;gap:.7rem;font-family:var(--caps);font-size:.75rem;letter-spacing:.1em}
+#drawer .row{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+#drawer .row button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:.35rem .7rem;cursor:pointer}
+#drawer .row button.on{border-color:var(--glow);color:var(--glow)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9;display:none}
+#scrim.open{display:block}
+.zone{position:fixed;top:0;bottom:0;width:22%;z-index:2;cursor:pointer}
+.zone.l{left:0;cursor:w-resize}.zone.r{right:0;cursor:e-resize}
+.toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:rgba(20,16,12,.92);color:#eee;padding:.6rem 1rem;border-radius:8px;
+  font-family:var(--caps);font-size:.75rem;letter-spacing:.12em;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+#drawer:not(.open){box-shadow:none}
+
+/* ---------- phones ---------- */
+@media (max-width:599px){
+  .bar{padding:.4rem .5rem;gap:.4rem}
+  .bar.top{padding-top:max(.4rem,env(safe-area-inset-top))}
+  .bar.bottom{padding-bottom:max(.4rem,env(safe-area-inset-bottom))}
+  .bar .lbl{display:none}
+  .bar button,.bar a{min-width:44px;min-height:44px;padding:0 .7rem;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
+  .bar .grow{font-size:.72rem;letter-spacing:.06em}
+  #pageLabel{font-size:.72rem;white-space:nowrap}
+  #scrub{height:44px}
+  body.phone #book{border-radius:0;box-shadow:none}
+  body.phone .running{display:none}
+  .folio{bottom:8px}
+  .ch-head{padding-top:8%;margin-bottom:1.6em}
+  .cover-title{font-size:min(2.6em,12vw);letter-spacing:.08em}
+  .cover-series{letter-spacing:.3em}
+  .zone{display:none}
+  #drawer a{padding:.75rem .6rem}
+  #drawer .row button{min-height:44px;padding:0 .9rem}
+  #marks .mk button{min-width:44px;min-height:44px}
+}
+</style>
+</head>
+<body>
+<div class="bar top">
+  <button id="menuBtn" title="Contents & settings (M)" aria-label="Contents and settings">&#9776;<span class="lbl"> Contents</span></button>
+  <div class="grow" id="chapLabel">Light &amp; Dawnbearer</div>
+  <button id="markBtn" title="Save this place (B)" aria-label="Save this place">&#128278;<span class="lbl"> Save place</span></button>
+  <a href="index.html" title="Library" aria-label="Library">&#128218;<span class="lbl"> Library</span></a>
+</div>
+
+<div id="book">
+  <div id="ribbon" title="Saved place (click to remove)"></div>
+  <div id="tabs"></div>
+  <div class="running" id="runL"></div><div class="running" id="runR"></div>
+  <div id="viewport"><div id="flow">
+<section class="cover">
+  <div class="cover-series">CROWN&#x27;S CALL</div>
+  <div class="gem"></div>
+  <h1 class="cover-title">Light &amp; Dawnbearer</h1>
+  <div class="cover-sub">A Light Novel</div>
+  <div class="cover-hint">Turn the page &rarr;</div>
+</section>
+<section class="backcover" id="back"><h2 class="bc-head">On the Back</h2>
+<p>KINGS DIE. PRIESTS BRING THEM BACK. NO ONE ASKS WHAT IT COSTS.</p>
+<p>Every Called king knows the rule: as long as a priest stands, the king can rise again. But no one ever asks the priests how it feels.</p>
+<p>Ione Feld knows. She’s been raising kings since the day she first felt the Light in her hands, and every resurrection takes a piece of her that doesn’t come back. She’s watched her sisters burn out and fade. She’s seen the Priestkiller’s shadow at the edge of the temple. And she’s starting to suspect that the priests of the Callings were never meant to survive them.</p>
+<p>Now the most important Calling in history is about to begin, and every king will need a priest who refuses to break.</p>
+<p>Ione has one question first: why were the priests made, and by whom?</p>
+<p>DAWNBEARER is the seventh book in the Crown’s Call series, a nine-book fantasy saga where every story begins at level zero, and this time the story belongs to the one holding the light.</p>
+<p class="tagline">Answer the Call.</p>
+</section>
+<section class="chapter" id="ch1"><header class="ch-head"><div class="ch-num">Chapter One</div><div class="ch-rule"></div><h2 class="ch-name">The Weight of a King</h2></header>
+<p class="lead">Nobody tells you how heavy they are.</p>
+<p>Not their bodies. We don’t touch the bodies. When a king falls in battle, what’s left of them stays where it fell and fades, the way everything fades in the Callings. What comes to the altar is something else. A soul is a lot heavier than you’d think.</p>
+<p>I have raised King Bram eleven times this Calling.</p>
+<p>The first time, I was proud. I knelt at the altar with the others, and the light came out of me, warm and gold like honey poured in the sun, and I felt him out there in the grey, frightened and flailing. I took hold of him. I pulled. And he came back to us gasping on the altar stone, swearing, alive, and the other priests cheered and I cheered with them.</p>
+<p>The fifth time, my hands shook afterward.</p>
+<p>The ninth time, I couldn’t stand up for an hour.</p>
+<p>The eleventh time was just now. I’m writing this with my back against the altar because my legs won’t hold me, and the light is coming out of my fingers in thin, sputtering threads like a candle at the end of its wick. Sister Marta says that’s normal. Sister Marta has been a priest for six Callings and her hair has gone white, and she’s twenty-three years old.</p>
+<p>Here’s what the kings don’t understand, and what I didn’t understand until I was the one kneeling: when we pull them back, they leave something behind. A little of whatever they were. And we fill in the gap with a little of whatever we are.</p>
+<p>I think that’s why Bram looks at me sometimes like he knows me. Like he’s trying to remember where we’ve met.</p>
+<p>There’s a part of me in him now. Eleven parts.</p>
+<p>The horn is sounding from the east wall. That means he’s charging again. He always charges. He’ll die again before the sun sets, if there were a sun. And they’ll call for me again, and I’ll kneel again, and I’ll reach into the grey with whatever is left of my light.</p>
+<p>I’m not afraid of dying. Priests rarely die in battle; we’re too well guarded for that.</p>
+<p>I’m afraid of what happens when there’s nothing left of me to give.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I’m still sitting against the altar. I can hear the horn, and the shouting from the east wall, and under it all, the slow, patient chant of the other priests, keeping the hooks warm.</p>
+<p>I’ll keep writing until they need me. It helps. Sister Marta says it’s a bad habit, writing in the middle of a Calling, that the Light doesn’t like to be distracted. But Sister Marta also keeps a little book of her own, tucked into her sleeve, and she writes in it every night when she thinks I’m asleep. So I don’t think she means it.</p>
+<p>Let me tell you how it works. Not the way the kings tell it. The way it is.</p>
+<p>When a king first wakes in a Calling, he wakes with nothing. No walls, no soldiers, no gold. Only his crown and his little clearing in the fog and a few grey workers waiting to be told what to do. And the first thing any king with sense will build, before his walls, before his farms, before anything, is a temple.</p>
+<p>He doesn’t know why. Most of them don’t. Somebody in the Waiting Hall tells them, on their first day: build a temple, build an altar, or you’ll be Unmade. So they build it. And when the altar is set, and the roof is on, and the first incense is lit, the Call sends the priests.</p>
+<p>We come out of the fog the way the workers do. One by one, walking slowly, in pale robes. The kings think we come with the land, like the grass and the workers and the stone.</p>
+<p>We don’t.</p>
+<p>We remember things. The workers don’t remember anything; you can see it in their eyes. But we do. I remember my name. I remember a little village in a green valley, with a chapel and a bell, and a woman with flour on her hands singing in a kitchen. I remember the day I first felt the Light come up in my palms, warm and gold, when I was seven and my little brother fell out of an apple tree. I remember holding his head, and the Light going into him, and him opening his eyes.</p>
+<p>I remember all that. But I don’t remember ever answering the Call.</p>
+<p>The kings get a bell. They feel the world shake. They feel chosen.</p>
+<p>I just woke up one day kneeling at an altar in a temple that wasn’t mine, with a king I’d never met dying in front of me. Someone said, “Pull, girl, pull,” and I did.</p>
+<p>That was four Callings ago. I’ve never been to the Waiting Hall. Priests don’t go there. When a Calling ends, the kings go home to their Hall, and we go… somewhere. I don’t know where. We close our eyes at the altar when the grey draws in, and we open them at another altar, in another temple, for another king.</p>
+<p>Sister Marta says there’s a Hall for us, too. Somewhere. She says she dreams about it. A long, low room, full of candles, with nobody in it.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">The horn has stopped. That’s bad. It means Bram has broken through the wall, or the wall has broken through Bram.</p>
+<p>I can feel him. That’s the other thing the kings don’t know. Once you’ve raised someone, you can always feel them, a little. Like a splinter. Like a thread tied around your finger, running off into the distance. Eleven times I’ve raised King Bram, and now there are eleven threads, all tied to the same finger, and when he charges I feel them all pull at once.</p>
+<p>They’re pulling now.</p>
+<p>I’m putting the book down.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">He died at the gate.</p>
+<p>I felt him go. All eleven threads snapped tight at once, and then went slack, and something went out of the world.</p>
+<p>The chanting changed. Sister Marta’s voice came up over the others, high and clear, the way it does when we’re calling. I got up onto my knees. I don’t know how. My legs were water. I put my hands on the altar stone, and the stone was warm, the way it is when a king is in the grey and the hook is still in him.</p>
+<p>“Ione,” Marta said. “You’re closest.”</p>
+<p>She meant: you’ve raised him the most. You know him best. You can find him fastest. It was true. It’s always true. That’s why they always ask me.</p>
+<p>I closed my eyes. I reached.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I’ll try to tell you what it’s like in the grey. I’ve never managed to tell anyone properly. The kings who’ve been there can’t remember it well, and the priests won’t talk about it at all.</p>
+<p>You go down. Not down into the ground. Down into yourself, and through yourself, and out the other side. There’s a moment like falling asleep, a moment like drowning, and then you’re there.</p>
+<p>It’s grey. Everywhere. Soft and endless and very, very quiet. And somewhere in the quiet, a long way off, there’s the king. You can feel him like a warm spot in cold water. He’s frightened. They’re always frightened, even the brave ones. Especially the brave ones. Bram feels like a bonfire somebody’s thrown a wet blanket over.</p>
+<p>You go to him. You don’t swim or walk. You just want to be closer, and you are.</p>
+<p>And then you reach out with your hands, with your Light, with whatever you’ve got left, and you take hold of the hook.</p>
+<p>The first time I did it, the hook felt like a fish hook. Small and sharp and cold. Now, with Bram, it feels like his hand. I don’t know why. He’s never held my hand. He’s a king, and I’m a priest, and he barely knows my name. But in the grey, when I take hold of him, it feels like a big, rough, frightened hand closing on mine, and holding on so hard it hurts.</p>
+<p>And then you pull.</p>
+<p>That’s the part that costs. You don’t pull with your arms. You pull with the Light, and the Light comes out of you. You can feel it going. Warm, gold, honey poured in the sun. It goes out of your hands and down the line to him, and you feel it wrap around him in the grey, and you start to haul, and every handspan you bring him back, a little more of the Light goes out of you and doesn’t come back.</p>
+<p>The twelfth time, there wasn’t much left.</p>
+<p>I hauled. I felt him come towards me, slowly, through the grey. I felt the Light going out of me in thin threads, like I’d written. I felt it running low. I felt it running out.</p>
+<p>And I felt the grey notice me.</p>
+<p>I’ve never told anyone this. Not even Marta. When you’re in the grey, pulling someone back, and you get tired, the grey stops being just grey. It becomes something that’s paying attention. You feel it lean in, very gently, the way your mother would lean over your bed at night to see if you were asleep.</p>
+<p>And it’s kind. That’s the terrible thing. It doesn’t feel like a monster. It feels like rest.</p>
+<p>It felt like it was saying: let go. You’ve done enough. You’ve given everything you had. Let go of his hand, and lie down, and sleep.</p>
+<p>I almost did.</p>
+<p>Then Bram’s hand tightened on mine. So hard it hurt. And I heard him, in the grey, which never happens, which you can’t do. I heard him say, very clearly, in his rough, frightened, angry voice:</p>
+<p>“Not without you.”</p>
+<p>And something came back down the line. From him to me. Not Light. Something else. Warm, and red, and stubborn. A spark.</p>
+<p>I pulled.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I woke on the floor beside the altar with Sister Marta’s hands on my face. King Bram was on the stone, gasping and swearing, the way they always are. He sat up, and looked around, and looked down at me.</p>
+<p>And he said my name.</p>
+<p>“Ione?”</p>
+<p>Kings don’t do that. Not after a raising. They come back confused, and loud, and they want their sword and their horse and they want to know who’s winning. They don’t look for the priest. They never look for the priest.</p>
+<p>He was looking at me as if he’d lost something, and he’d just found it again, and he didn’t know what it was.</p>
+<p>“Majesty,” said Sister Marta, very firmly, “the gate.”</p>
+<p>He blinked. Then he was up, and grabbing his sword off the rack, and shouting, and gone, out through the temple doors into the noise and the grey light, the way he always goes. Twelve times now.</p>
+<p>I didn’t get up for a long while.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I’m writing this by candlelight. The Calling is quiet tonight. If you can call it night. The enemy has pulled back from the wall to lick their wounds, and Bram is up on the battlements, being a king, and the other priests are asleep on their mats around the altar.</p>
+<p>Not Marta. Marta’s sitting by the door, looking out at the dark.</p>
+<p>I asked her, earlier, what it meant. That he said my name. That something came back down the line.</p>
+<p>She didn’t answer for a long time.</p>
+<p>Then she said: “Sometimes they give a little back. Not often. Only when they’ve been raised a lot, by the same one. Only when they’ve got enough of you in them to notice you’re running out.” She was quiet a moment. “Don’t count on it, child. It’s not meant to happen.”</p>
+<p>“Meant by who?” I said.</p>
+<p>She didn’t answer that either.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">There’s someone at the edge of the temple.</p>
+<p>I saw him an hour ago. I’m not sure what made me look up. A feeling, the way you feel someone watching you across a room. There’s a place just beyond the last torch by the east door where the light runs out, and the dark there is deeper than it ought to be. Thicker. Like a shadow that’s been cut out of cloth and laid on the ground.</p>
+<p>And there was someone standing in it.</p>
+<p>I couldn’t see his face. Only the shape of him: tall, very still, wrapped in something dark. He wasn’t looking at Bram, up on the walls. He wasn’t looking at the altar.</p>
+<p>He was looking at us. At the priests.</p>
+<p>We all know the stories. Even the priests, who never go to the Hall. The Priestkiller. The king who wins by starting at the temple. They say when he comes, he comes like this. Quiet. In the space between candles. They say you never see him until it’s too late.</p>
+<p>I saw him.</p>
+<p>I didn’t scream. I don’t know why. I just looked back at him, across the dark, with my pen in my hand and my book in my lap and my back against the altar, and I waited for him to come.</p>
+<p>He didn’t.</p>
+<p>He stood there for a long time. Then he did something I didn’t expect. He lifted one hand and touched two fingers to his chest, over the heart. The old sign against shadow. Only he made it facing us.</p>
+<p>And then the dark closed over where he’d been, and he was gone.</p>
+<p>I woke Marta. I told her. She went very pale. She said we should tell Bram, and double the guard on the door, and not sleep. Then she went and sat by the altar with her back to it and her little book in her lap, and didn’t move.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">Sister Marta died this morning.</p>
+<p>Not in battle. Not to the Priestkiller. He never came back. She just sat by the altar all night, writing in her little book, and at dawn, when the horn sounded and Bram fell on the wall again and the chanting started, she went into the grey to fetch him before I could. She said she’d let me rest.</p>
+<p>I felt her pull him back. I felt it go wrong.</p>
+<p>I felt her run out.</p>
+<p>When I opened my eyes, Bram was on the altar stone, gasping. And Sister Marta was kneeling beside it with her hands still on the stone and her eyes open, and she was grey. Not pale. Grey. All of her. Her white hair and her robe and her skin and her eyes, all washed out to the color of ash, like the workers. Like the fog.</p>
+<p>And then she faded. The way the fallen fade. Slowly, from the edges in, until there was nothing kneeling there at all.</p>
+<p>The other priests didn’t cry. They looked at each other, and then at the floor, and then they went on chanting. As if they’d seen it before. As if they knew it was coming.</p>
+<p>Bram stood over the place where she’d been, and looked at me, and didn’t say anything at all.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">Her book was on the floor where she’d been sitting.</p>
+<p>I picked it up. I shouldn’t have. I know that. But I picked it up and I opened it to the last page she’d written, the night before, by the light of the temple candles, while I slept.</p>
+<p>It was full of names. Hundreds of them. Kings she’d raised, maybe, or priests she’d known. Some of them had lines through them. Most of them did.</p>
+<p>At the bottom of the page, in her neat small hand, there was one more line.</p>
+<p>Six Callings. Two hundred and nine raisings. Not one of us chose this. So who did?</p>
+<p>The horn is sounding from the east wall.</p>
+<p>I’m putting the book down.</p>
+</section>
+<section class="chapter preview-end" id="ch2"><header class="ch-head"><div class="ch-num">End of the Preview</div><div class="ch-rule"></div><h2 class="ch-name">The Story Continues</h2></header><p class="lead">That is the end of Chapter One, and the end of this free preview.</p><p>The rest of <em>Light &amp; Dawnbearer</em> is coming soon as a complete book. Watch the Crown&#8217;s Call site for news of its release.</p><p class="store-cta"><a class="store-btn" data-store="light" href="https://crownscallgames.com/books/" target="_blank" rel="noopener">Coming soon to Amazon</a></p><p class="tagline">Answer the Call.</p></section>
+  </div></div>
+  <div class="folio" id="folL"></div><div class="folio" id="folR"></div>
+</div>
+
+<div class="zone l" id="zl" title="Previous page"></div>
+<div class="zone r" id="zr" title="Next page"></div>
+
+<div class="bar bottom">
+  <button id="prevBtn" title="Previous (←)">&larr;</button>
+  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Go to page">
+  <span id="pageLabel"></span>
+  <button id="nextBtn" title="Next (→)">&rarr;</button>
+</div>
+<div class="progress" id="prog"></div>
+
+<div id="scrim"></div>
+<nav id="drawer">
+  <h3>Light &amp; Dawnbearer</h3>
+  <h4>Saved places</h4>
+  <div id="marks"></div>
+  <h4>Contents</h4>
+  <div id="toc"></div>
+  <div class="opts">
+    <div class="row">Text <button data-fs="-1">A&minus;</button><button data-fs="1">A+</button></div>
+    <div class="row">Page <button data-theme="paper">Paper</button><button data-theme="sepia">Sepia</button><button data-theme="night">Night</button></div>
+    <div class="row">Layout <button data-layout="auto">Auto</button><button data-layout="1">One page</button><button data-layout="2">Two pages</button></div>
+    <div style="opacity:.6;font-size:.7rem;line-height:1.6;letter-spacing:.05em">2,813 words &middot; &larr; &rarr;, swipe, or tap the edges to turn &middot; tap the middle to hide the bars &middot; B saves a place &middot; on wider screens, the tabs on the right jump to chapters</div>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const KEY = "crownscall:Light - Dawnbearer", TOC = [{"label": "Cover", "id": "top"}, {"label": "Back Cover", "id": "back"}, {"label": "Chapter One \u00b7 The Weight of a King", "id": "ch1"}, {"label": "Coming Soon", "id": "ch2"}], TITLE = "Light & Dawnbearer";
+const $ = s => document.querySelector(s);
+const book = $('#book'), vp = $('#viewport'), flow = $('#flow');
+const store = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, JSON.stringify(v)); return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
+const prefs = Object.assign({fs: innerWidth < 600 ? 18 : 20, theme:'paper', layout:'auto'}, store('crownscall:prefs') || {});
+let cols = 1, step = 1, pages = 1, view = 0, blocks = [];
+
+function applyPrefs(){
+  document.documentElement.dataset.theme = prefs.theme;
+  document.documentElement.style.setProperty('--fs', prefs.fs + 'px');
+  document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === prefs.theme));
+  document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('on', b.dataset.layout === String(prefs.layout)));
+  store('crownscall:prefs', prefs);
+}
+
+function anchorBlock(){ // first block on the current view, to keep our place across reflows
+  const base = flow.getBoundingClientRect().left;
+  const left = view * step - 2;
+  for (let i = 0; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().left - base >= left) return i;
+  return 0;
+}
+function viewOf(el){
+  const x = el.getBoundingClientRect().left - flow.getBoundingClientRect().left;
+  return Math.max(0, Math.min(pages - 1, Math.floor((x + 4) / step)));
+}
+
+function layout(keep){
+  const W = innerWidth, H = innerHeight;
+  // Phones: one full-width page that fills the space between the two bars.
+  const phone = W < 600;
+  document.body.classList.toggle('phone', phone);
+  const wantTwo = !phone && (prefs.layout === '2' || (prefs.layout === 'auto' && W >= 1000 && W / H > 1.15));
+  cols = wantTwo ? 2 : 1;
+  const topH = $('.bar.top').offsetHeight, botH = $('.bar.bottom').offsetHeight;
+  const bookH = phone ? H - topH - botH : Math.min(H - 110, 1100);
+  const room = W >= 560 ? 100 : 0;   // space at the side for chapter tabs
+  $('#tabs').classList.toggle('off', !room);
+  const pageW = phone ? W : cols === 2 ? Math.min((W - 80 - room) / 2, bookH * 0.72) : Math.min(W - 24 - room, bookH * 0.7, 720);
+  const bookW = pageW * cols;
+  const padX = phone ? 20 : Math.max(22, Math.min(64, pageW * 0.11)), padY = phone ? 30 : 58;
+  book.style.top = phone ? topH + 'px' : '';
+  book.style.transform = phone ? 'translateX(-50%)' : '';
+  const gap = padX * 2;
+  book.style.marginLeft = room ? '-22px' : '0';
+  book.style.width = bookW + 'px'; book.style.height = bookH + 'px';
+  book.classList.toggle('spread', cols === 2);
+  vp.style.left = padX + 'px'; vp.style.top = padY + 'px';
+  vp.style.width = (bookW - padX * 2) + 'px'; vp.style.height = (bookH - padY * 2) + 'px';
+  const colW = pageW - padX * 2;
+  flow.style.columnWidth = colW + 'px'; flow.style.columnGap = gap + 'px'; flow.style.columnCount = cols;
+  flow.style.width = (bookW - padX * 2) + 'px';
+  step = bookW;   // one view = cols columns + their gaps
+  // place running heads / folios
+  [['runL','folL',0],['runR','folR',1]].forEach(([r,f,i]) => {
+    const on = i < cols;
+    [$('#'+r), $('#'+f)].forEach(el => { el.style.display = on ? '' : 'none'; el.style.left = (i*pageW + padX) + 'px'; el.style.width = colW + 'px'; });
+    $('#'+f).style.textAlign = cols === 2 ? (i ? 'right' : 'left') : 'center';
+    $('#'+r).style.textAlign = cols === 2 ? (i ? 'right' : 'left') : 'center';
+  });
+  flow.classList.add('instant');
+  flow.style.transform = 'translateX(0)';
+  pages = Math.max(1, Math.ceil((flow.scrollWidth + gap - 2) / step));
+  $('#scrub').max = pages - 1;
+  if (keep != null && blocks.length) view = viewOf(blocks[keep] || blocks[0]);
+  go(view, true);
+  requestAnimationFrame(() => flow.classList.remove('instant'));
+}
+
+function chapterAt(v){
+  let cur = TOC[0];
+  for (const t of TOC){ const el = t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id); if (el && viewOf(el) <= v) cur = t; }
+  return cur;
+}
+
+function go(v, instant){
+  view = Math.max(0, Math.min(pages - 1, v));
+  if (instant) flow.classList.add('instant');
+  flow.style.transform = `translateX(${-view * step}px)`;
+  if (instant) requestAnimationFrame(() => flow.classList.remove('instant'));
+  const ch = chapterAt(view);
+  const first = view * cols + 1, total = pages * cols;
+  $('#chapLabel').textContent = ch.label;
+  $('#runL').textContent = view === 0 ? '' : TITLE;
+  $('#runR').textContent = view === 0 ? '' : ch.label;
+  if (cols === 1) $('#runL').textContent = view === 0 ? '' : ch.label;
+  $('#folL').textContent = view === 0 ? '' : first;
+  $('#folR').textContent = first + 1;
+  $('#pageLabel').textContent = cols === 2 ? `${first}–${first+1} / ${total}` : `${first} / ${total}`;
+  $('#scrub').value = view;
+  $('#prog').style.width = (pages > 1 ? view / (pages - 1) * 100 : 100) + '%';
+  document.querySelectorAll('#toc a').forEach(a => a.classList.toggle('here', a.dataset.id === ch.id));
+  document.querySelectorAll('#tabs .tab').forEach(a => a.classList.toggle('here', a.dataset.id === ch.id));
+  const marked = markHere() >= 0;
+  $('#ribbon').classList.toggle('on', marked);
+  $('#markBtn').classList.toggle('marked', marked);
+  $('#markBtn').innerHTML = '&#128278;<span class="lbl"> ' + (marked ? 'Saved' : 'Save place') + '</span>';
+  clearTimeout(go.t); go.t = setTimeout(() => store(KEY, anchorBlock()), 250);
+}
+const next = () => go(view + 1), prev = () => go(view - 1);
+
+// contents
+const tocEl = $('#toc');
+TOC.forEach(t => { const a = document.createElement('a'); a.href = '#'; a.textContent = t.label; a.dataset.id = t.id;
+  a.onclick = e => { e.preventDefault(); const el = t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id); go(viewOf(el)); toggleDrawer(false); };
+  tocEl.appendChild(a); });
+// chapter tabs on the side of the book
+const elFor = t => t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id);
+const roman = n => [['X',10],['IX',9],['V',5],['IV',4],['I',1]].reduce((s,[r,v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+let chNo = 0;
+TOC.forEach(t => {
+  if (!/^ch\d/.test(t.id)) return;
+  const isEnd = t.label === 'The End';
+  const b = document.createElement('button');
+  b.className = 'tab' + (isEnd ? ' end' : ''); b.dataset.id = t.id;
+  b.innerHTML = (isEnd ? '&#10022;' : roman(++chNo)) + '<span class="tip"></span>';
+  b.querySelector('.tip').textContent = t.label;
+  b.onclick = e => { e.stopPropagation(); go(viewOf(elFor(t))); };
+  $('#tabs').appendChild(b);
+});
+
+// saved places
+const MKEY = KEY + ':marks';
+let marks = store(MKEY) || [];
+function markHere(){ return marks.findIndex(m => blocks[m.b] && viewOf(blocks[m.b]) === view); }
+function toggleMark(){
+  const i = markHere();
+  if (i >= 0) { marks.splice(i, 1); toast('Saved place removed'); }
+  else {
+    const k = anchorBlock(), el = blocks[k];
+    let text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text || el.classList.contains('ch-head')) { const n = blocks.slice(k + 1).find(b => b.tagName === 'P'); if (n) text = n.textContent.trim(); }
+    const sec = el.closest('section[id], .the-end'), hit = sec && TOC.find(t => t.id === sec.id);
+    marks.push({ b: k, ch: hit ? hit.label : 'Cover', text: text.slice(0, 110), t: Date.now() });
+    marks.sort((a, b) => a.b - b.b);
+    toast('Place saved');
+  }
+  store(MKEY, marks); renderMarks(); go(view);
+}
+function renderMarks(){
+  const box = $('#marks'); box.innerHTML = '';
+  if (!marks.length) { box.innerHTML = '<div class="none">None yet. Press &#128278; Save place (or B) while reading.</div>'; return; }
+  marks.forEach((m, i) => {
+    const row = document.createElement('div'); row.className = 'mk';
+    const page = blocks[m.b] ? viewOf(blocks[m.b]) * cols + 1 : '?';
+    row.innerHTML = '<div><b></b><i></i><small></small></div><button title="Remove">&times;</button>';
+    row.querySelector('b').textContent = m.ch + ' · p. ' + page;
+    row.querySelector('i').textContent = '“' + m.text + '…”';
+    row.querySelector('small').textContent = new Date(m.t).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+    row.onclick = () => { go(viewOf(blocks[m.b])); toggleDrawer(false); };
+    row.querySelector('button').onclick = e => { e.stopPropagation(); marks.splice(i, 1); store(MKEY, marks); renderMarks(); go(view); };
+    box.appendChild(row);
+  });
+}
+$('#markBtn').onclick = toggleMark;
+$('#ribbon').onclick = e => { e.stopPropagation(); toggleMark(); };
+
+function toggleDrawer(open){
+  if (open) renderMarks(); $('#drawer').classList.toggle('open', open); $('#scrim').classList.toggle('open', open); }
+$('#menuBtn').onclick = () => toggleDrawer(true);
+$('#scrim').onclick = () => toggleDrawer(false);
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const k = anchorBlock(); prefs.fs = Math.max(14, Math.min(32, prefs.fs + (+b.dataset.fs) * 2)); applyPrefs(); layout(k); toast('Text ' + prefs.fs + 'px'); });
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { prefs.theme = b.dataset.theme; applyPrefs(); });
+document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => { const k = anchorBlock(); prefs.layout = b.dataset.layout; applyPrefs(); layout(k); });
+
+// turning
+$('#nextBtn').onclick = next; $('#prevBtn').onclick = prev;
+$('#zr').onclick = next; $('#zl').onclick = prev;
+$('#scrub').oninput = e => go(+e.target.value);
+book.addEventListener('click', e => {
+  if (e.target.closest('a,button,#ribbon')) return;
+  if (e.clientX < innerWidth * 0.22) prev(); else if (e.clientX > innerWidth * 0.78) next();
+  else document.body.classList.toggle('hide-ui');
+});
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+  if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); e.shiftKey && e.key === ' ' ? prev() : next(); }
+  else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(pages - 1);
+  else if (e.key === 'b' || e.key === 'B') toggleMark();
+  else if (e.key === 'm' || e.key === 'M') toggleDrawer(!$('#drawer').classList.contains('open'));
+  else if (e.key === 'Escape') toggleDrawer(false);
+});
+let tx = null, ty = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? next() : prev(); tx = null; }, {passive:true});
+let wheelLock = false;
+addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 30 || wheelLock) return; wheelLock = true; e.deltaY > 0 ? next() : prev(); setTimeout(() => wheelLock = false, 450); }, {passive:true});
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), msg.length > 40 ? 3500 : 1100); }
+let rt, lastW = innerWidth;
+addEventListener('resize', () => {
+  if (!blocks.length) return;   // not laid out yet
+  // A phone keyboard opening or closing only changes the height: don't reflow the whole book for it.
+  const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+  if (typing && innerWidth === lastW) return;
+  lastW = innerWidth;
+  clearTimeout(rt); const k = anchorBlock(); rt = setTimeout(() => layout(k), 150);
+});
+
+function start(){
+  blocks = Array.from(flow.querySelectorAll('p, .scene, .ch-head, .cover, .the-end, .bc-head'));
+  applyPrefs();
+  const saved = store(KEY);
+  layout(saved != null ? saved : 0);
+  if (saved > 0) toast('Welcome back — your place is kept');
+  let canSave = true; try { localStorage.setItem('crownscall:test', '1'); } catch(e) { canSave = false; }
+  if (!canSave) setTimeout(() => toast('This viewer can’t save — open the file in Edge or Chrome to keep your places'), 1300);
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+})();
+</script>
+<script src="../js/store-links.js"></script>
+<script>
+// Amazon links live in the game site's js/store-links.js, so one edit there updates every book.
+(function(){ const s = window.CC_STORE || {}; document.querySelectorAll('.store-btn').forEach(a => {
+  const url = s[a.dataset.store] || s.series;
+  if (url) { a.href = url; a.textContent = s[a.dataset.store] && s.preorder && s.preorder[a.dataset.store] ? 'Pre-order on Amazon' : 'Get it on Amazon'; a.classList.add('live'); }
+}); })();
+</script>
+</body>
+</html>

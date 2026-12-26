@@ -1746,9 +1746,10 @@ th {
   font-weight: 700;
   font-size: 0.95rem;
   letter-spacing: 0.08em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance; /* long titles take two lines on the spine */
+  min-height: 0;
   max-height: 100%;
 }
 

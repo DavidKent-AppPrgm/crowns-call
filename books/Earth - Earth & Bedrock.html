@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Earth &amp; Bedrock — Crown's Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#7a5230; --accent-night:#c39468; --glow:#b07a45;
+  --fs:20px; --lh:1.62;
+  --serif:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Constantia,Georgia,serif;
+  --caps:"Cinzel","Trajan Pro","Palatino Linotype",Georgia,serif;
+}
+html[data-theme=paper]{--table:#2b2420;--paper:#f7f1e3;--paper2:#efe6d2;--ink:#2a241f;--muted:#8a7d6b;--a:var(--accent)}
+html[data-theme=sepia]{--table:#3a2e22;--paper:#eadbbd;--paper2:#e0ceaa;--ink:#3b2d1e;--muted:#86704f;--a:var(--accent)}
+html[data-theme=night]{--table:#060606;--paper:#17150f;--paper2:#1d1a14;--ink:#d8cfbf;--muted:#7d7464;--a:var(--accent-night)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 40%, color-mix(in srgb,var(--table) 80%,var(--glow) 20%), var(--table) 70%);
+  color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;transition:background .4s}
+
+/* ---------- chrome ---------- */
+.bar{position:fixed;left:0;right:0;display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem;
+  color:#e9e1d3;font-family:var(--caps);font-size:.78rem;letter-spacing:.12em;z-index:5;transition:opacity .35s,transform .35s}
+.bar.top{top:0} .bar.bottom{bottom:0}
+.bar .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;opacity:.85}
+.bar button,.bar a{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;padding:.35rem .8rem;cursor:pointer;text-decoration:none;letter-spacing:.08em}
+.bar button:hover,.bar a:hover{background:rgba(255,255,255,.16)}
+body.hide-ui .bar.top{opacity:0;transform:translateY(-100%);pointer-events:none}
+body.hide-ui .bar.bottom{opacity:0;transform:translateY(100%);pointer-events:none}
+.progress{position:fixed;left:0;bottom:0;height:3px;background:var(--glow);box-shadow:0 0 8px var(--glow);z-index:6;transition:width .45s}
+#scrub{flex:1;accent-color:var(--glow);max-width:420px}
+
+/* ---------- the book ---------- */
+#book{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:linear-gradient(var(--paper),var(--paper2));border-radius:4px;
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.25),inset 0 0 80px rgba(120,90,40,.08)}
+html[data-theme=night] #book{box-shadow:0 30px 60px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05)}
+#book.spread::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:70px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.10) 42%,rgba(0,0,0,.22) 50%,rgba(0,0,0,.10) 58%,transparent)}
+#viewport{position:absolute;overflow:hidden}
+#flow{height:100%;column-fill:auto;transition:transform .55s cubic-bezier(.22,.7,.2,1);will-change:transform;
+  font-size:var(--fs);line-height:var(--lh);hyphens:auto;-webkit-hyphens:auto;text-align:justify;orphans:2;widows:2}
+#flow.instant{transition:none}
+.folio{position:absolute;bottom:18px;font-family:var(--caps);font-size:.72rem;letter-spacing:.15em;color:var(--muted)}
+.running{position:absolute;top:20px;font-family:var(--caps);font-size:.68rem;letter-spacing:.2em;color:var(--muted);
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- typography ---------- */
+p{margin:0;text-indent:1.4em}
+p.lead{text-indent:0}
+.chapter p.lead:first-of-type::first-letter{float:left;font-family:var(--caps);font-size:3.6em;line-height:.8;
+  padding:.08em .08em 0 0;color:var(--a);font-weight:700}
+.chapter p.lead:first-of-type::first-line{font-variant:small-caps;letter-spacing:.04em}
+.scene{text-align:center;color:var(--a);margin:.9em 0;font-size:.9em;letter-spacing:1em;text-indent:1em;break-after:avoid}
+.chapter,.backcover,.cover{break-before:column}
+.ch-head{text-align:center;padding-top:14%;margin-bottom:2.2em;break-inside:avoid}
+.ch-num{font-family:var(--caps);letter-spacing:.32em;font-size:.72em;color:var(--muted);text-transform:uppercase}
+.ch-rule{width:3.2em;height:2px;margin:.9em auto;background:var(--a);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 60%,transparent)}
+.ch-name{font-family:var(--caps);font-weight:500;font-size:1.45em;line-height:1.25;margin:0;color:var(--ink);letter-spacing:.04em;hyphens:manual}
+.cover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-after:column}
+.cover-series{font-family:var(--caps);letter-spacing:.4em;font-size:.8em;color:var(--muted)}
+.cover-no{font-family:var(--caps);letter-spacing:.3em;font-size:.7em;color:var(--muted);margin-top:.5em}
+.gem{width:26px;height:26px;margin:2.2em auto 1.6em;transform:rotate(45deg);background:var(--a);
+  box-shadow:0 0 18px 4px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 6px rgba(255,255,255,.5);animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px 9px color-mix(in srgb,var(--glow) 80%,transparent),inset 0 0 6px rgba(255,255,255,.6)}}
+.cover-title{font-family:var(--caps);font-weight:700;font-size:2.6em;letter-spacing:.12em;margin:0;color:var(--a);line-height:1.1;hyphens:manual}
+.cover-sub{font-style:italic;margin-top:.8em;color:var(--muted)}
+.cover-hint{margin-top:4em;font-family:var(--caps);font-size:.62em;letter-spacing:.3em;color:var(--muted);opacity:.7}
+.backcover{padding-top:6%}
+.backcover p{text-indent:0;margin-bottom:.8em;font-style:italic}
+.preview-end p.store-cta{text-align:center;text-indent:0;margin-top:1.2em}
+.store-btn{display:inline-block;padding:.55em 1.2em;border:1px solid var(--a);border-radius:4px;color:var(--a);font-family:var(--caps);letter-spacing:.12em;font-size:.85em;text-decoration:none;opacity:.75}
+.store-btn:not(.live){pointer-events:none}
+.store-btn.live{opacity:1;background:var(--a);color:#fff}
+.backcover p.tagline,.preview-end p.tagline{font-style:normal;font-family:var(--caps);text-align:center;letter-spacing:.25em;color:var(--a);margin-top:1.4em}
+.bc-head{font-family:var(--caps);font-weight:500;font-size:.8em;letter-spacing:.35em;text-align:center;color:var(--muted);text-transform:uppercase;margin:0 0 2em}
+.the-end{break-before:column;height:100%;display:flex;align-items:center;justify-content:center}
+.the-end span{font-family:var(--caps);letter-spacing:.5em;color:var(--a);font-size:1.1em}
+/* ---------- chapter tabs ---------- */
+#book{z-index:3}
+#tabs{position:absolute;left:100%;top:34px;bottom:34px;display:flex;flex-direction:column;gap:5px;z-index:-1}
+#tabs.off{display:none}
+.tab{position:relative;flex:1 1 0;max-height:46px;min-height:14px;width:40px;margin-left:-10px;padding-left:10px;cursor:pointer;
+  border:0;border-radius:0 7px 7px 0;color:#fff;font-family:var(--caps);font-size:.72rem;font-weight:700;letter-spacing:.04em;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--a) 70%,#000),var(--a));
+  box-shadow:3px 2px 6px rgba(0,0,0,.45);transform:translateX(-12px);transition:transform .25s,filter .25s;display:flex;align-items:center;justify-content:center}
+.tab:nth-child(even){filter:brightness(.82)}
+.tab:hover{transform:translateX(-4px);filter:brightness(1.12)}
+.tab.here{transform:translateX(0);filter:none;box-shadow:3px 2px 6px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--glow) 60%,transparent)}
+.tab .tip{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;pointer-events:none;
+  background:rgba(20,16,12,.94);color:#eadfcd;padding:.4rem .7rem;border-radius:6px;font-weight:500;letter-spacing:.08em;font-size:.72rem;opacity:0;transition:opacity .2s}
+.tab:hover .tip{opacity:1}
+.tab.end{background:linear-gradient(90deg,#3a332b,#5a5046)}
+/* ---------- bookmark ribbon ---------- */
+#ribbon{position:absolute;top:-6px;right:34px;width:24px;height:0;background:var(--a);z-index:4;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 10px),0 100%);transition:height .35s cubic-bezier(.3,1.4,.5,1);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#ribbon.on{height:66px}
+.bar button.marked{background:var(--glow);border-color:var(--glow);color:#1a1410}
+/* ---------- saved places ---------- */
+#marks .mk{display:flex;gap:.5rem;align-items:flex-start;padding:.55rem .6rem;border-radius:6px;cursor:pointer;border-left:2px solid var(--glow);margin-bottom:.35rem;background:rgba(255,255,255,.04)}
+#marks .mk:hover{background:rgba(255,255,255,.09)}
+#marks .mk div{flex:1;min-width:0}
+#marks .mk b{display:block;font-family:var(--caps);font-size:.7rem;letter-spacing:.1em;color:var(--glow);font-weight:500}
+#marks .mk i{display:block;font-size:.95rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#marks .mk small{opacity:.5;font-size:.72rem}
+#marks .mk button{background:none;border:0;color:inherit;opacity:.5;cursor:pointer;font-size:1rem;padding:0 .2rem}
+#marks .mk button:hover{opacity:1}
+#marks .none{opacity:.55;font-style:italic;font-size:.95rem;padding:.2rem .6rem .6rem}
+#drawer h4{font-family:var(--caps);letter-spacing:.22em;font-size:.68rem;opacity:.6;margin:1.4rem 0 .6rem;font-weight:500}
+mark.edit{background:color-mix(in srgb,var(--glow) 30%,transparent);color:inherit;border-radius:3px;padding:0 .15em}
+
+/* ---------- drawer ---------- */
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);background:#1b1713;color:#e9e1d3;z-index:10;
+  transform:translateX(-102%);transition:transform .35s;padding:1.4rem 1.2rem;overflow:auto;box-shadow:10px 0 40px rgba(0,0,0,.5)}
+#drawer.open{transform:none}
+#drawer h3{font-family:var(--caps);letter-spacing:.25em;font-size:.8rem;color:var(--glow);margin:.2rem 0 1rem}
+#drawer a{display:block;color:inherit;text-decoration:none;padding:.55rem .6rem;border-radius:6px;font-size:1.05rem;border-left:2px solid transparent}
+#drawer a:hover{background:rgba(255,255,255,.06)}
+#drawer a.here{border-left-color:var(--glow);background:rgba(255,255,255,.05)}
+#drawer .opts{margin-top:1.6rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1rem;display:grid;gap:.7rem;font-family:var(--caps);font-size:.75rem;letter-spacing:.1em}
+#drawer .row{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+#drawer .row button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:.35rem .7rem;cursor:pointer}
+#drawer .row button.on{border-color:var(--glow);color:var(--glow)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9;display:none}
+#scrim.open{display:block}
+.zone{position:fixed;top:0;bottom:0;width:22%;z-index:2;cursor:pointer}
+.zone.l{left:0;cursor:w-resize}.zone.r{right:0;cursor:e-resize}
+.toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);background:rgba(20,16,12,.92);color:#eee;padding:.6rem 1rem;border-radius:8px;
+  font-family:var(--caps);font-size:.75rem;letter-spacing:.12em;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+#drawer:not(.open){box-shadow:none}
+
+/* ---------- phones ---------- */
+@media (max-width:599px){
+  .bar{padding:.4rem .5rem;gap:.4rem}
+  .bar.top{padding-top:max(.4rem,env(safe-area-inset-top))}
+  .bar.bottom{padding-bottom:max(.4rem,env(safe-area-inset-bottom))}
+  .bar .lbl{display:none}
+  .bar button,.bar a{min-width:44px;min-height:44px;padding:0 .7rem;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
+  .bar .grow{font-size:.72rem;letter-spacing:.06em}
+  #pageLabel{font-size:.72rem;white-space:nowrap}
+  #scrub{height:44px}
+  body.phone #book{border-radius:0;box-shadow:none}
+  body.phone .running{display:none}
+  .folio{bottom:8px}
+  .ch-head{padding-top:8%;margin-bottom:1.6em}
+  .cover-title{font-size:min(2.6em,12vw);letter-spacing:.08em}
+  .cover-series{letter-spacing:.3em}
+  .zone{display:none}
+  #drawer a{padding:.75rem .6rem}
+  #drawer .row button{min-height:44px;padding:0 .9rem}
+  #marks .mk button{min-width:44px;min-height:44px}
+}
+</style>
+</head>
+<body>
+<div class="bar top">
+  <button id="menuBtn" title="Contents & settings (M)" aria-label="Contents and settings">&#9776;<span class="lbl"> Contents</span></button>
+  <div class="grow" id="chapLabel">Earth &amp; Bedrock</div>
+  <button id="markBtn" title="Save this place (B)" aria-label="Save this place">&#128278;<span class="lbl"> Save place</span></button>
+  <a href="index.html" title="Library" aria-label="Library">&#128218;<span class="lbl"> Library</span></a>
+</div>
+
+<div id="book">
+  <div id="ribbon" title="Saved place (click to remove)"></div>
+  <div id="tabs"></div>
+  <div class="running" id="runL"></div><div class="running" id="runR"></div>
+  <div id="viewport"><div id="flow">
+<section class="cover">
+  <div class="cover-series">CROWN&#x27;S CALL</div>
+  <div class="gem"></div>
+  <h1 class="cover-title">Earth &amp; Bedrock</h1>
+  <div class="cover-sub">An Earth Novel</div>
+  <div class="cover-hint">Turn the page &rarr;</div>
+</section>
+<section class="backcover" id="back"><h2 class="bc-head">On the Back</h2>
+<p>THE LAND REMEMBERS. EVEN WHEN YOU WISH IT WOULDN’T.</p>
+<p>Odric Vane has answered the Call more times than any king alive. He has won kingdoms and lost them. He has died and been raised more times than he can count. In the Waiting Hall, the young ones call him Grandfather Stone, and they come to him for advice he’s mostly stopped giving.</p>
+<p>He thought there was nothing left in the Callings to surprise him.</p>
+<p>Then he wakes on land he recognizes: the ground where his home once stood, a place destroyed half a century ago. The Callings aren’t drawn from nothing. They’re built from what was lost.</p>
+<p>Now Odric has questions, and the only way to answer them is to keep winning, to keep building, and to dig deeper into the earth than any Called king has dared. Because somewhere beneath the shifting maps lies the bedrock of the truth, and an old man who has nothing left to lose might be the only one stubborn enough to reach it.</p>
+<p>BEDROCK is the third book in the Crown’s Call series, a nine-book fantasy saga where every story begins at level zero.</p>
+<p class="tagline">Answer the Call.</p>
+</section>
+<section class="chapter" id="ch1"><header class="ch-head"><div class="ch-num">Chapter One</div><div class="ch-rule"></div><h2 class="ch-name">The Forty-Third Calling</h2></header>
+<p class="lead">You stop counting after the twentieth. Then, if you’re like me, you start again around the thirtieth, because you realize the number is the only thing the Call can’t take from you.</p>
+<p>This is my forty-third.</p>
+<p>I woke the way you always wake: barefoot, empty-handed, cold crown on my brow, the grey pressed close on all sides like a crowd waiting for something to happen. The young ones panic here. They run in circles. They shout. I have seen a girl spend her whole first hour weeping on her knees, and I don’t blame her. I wept the first time too.</p>
+<p>I don’t weep anymore. I kneel, and I put my hand flat on the ground, and I listen.</p>
+<p>Earth talks, if you’re patient. Not in words. In weight. In the way a stone sits, how deep the roots go, where the water runs underneath. Every new land feels different under the palm. That’s the first lesson I teach anyone who’ll listen: the Call gives you nothing, but the ground always gives you something.</p>
+<p>This ground was speaking louder than usual.</p>
+<p>I pressed my hand down harder and felt it. A seam of granite running east, a clay bed to the south, a spring maybe forty paces under my knees. Good land. Strong land. The kind you build a keep on that lasts.</p>
+<p>And I knew it.</p>
+<p>Not the way you recognize a kind of place. The way you recognize a face. I knew that granite. I knew where the spring would surface, beside a split boulder with a white streak through it. I stood up and walked forty paces east and there it was, the white-streaked stone, exactly where I remembered it.</p>
+<p>I had built a house beside that stone. Not in a Calling. In my life, my real life, before the bell. I had built it with my own hands for my wife, and she had planted rosemary by the door, and it had been gone for fifty years. Burned, buried, lost in a war nobody remembers.</p>
+<p>They tell you the lands are random. A fresh world every time, born from nothing.</p>
+<p>I sat down on the white-streaked stone, an old man with a wire crown and no shoes, and I understood for the first time in forty-three Callings that they had been lying to all of us.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">Her name was Maren. I’ll tell you that now, so you don’t have to wait for it. I waited fifty years to say it out loud in a place where it might mean something, and I’m too old to make anyone else wait.</p>
+<p>Maren Vane. She was a weaver’s daughter from the lowland towns, and she married a mason who couldn’t read, and she laughed at me for most of the eleven years we had. She laughed at my hands, which were always grey with stone dust. She laughed at the way I’d stop in the middle of a road to look at a wall someone else had built, and tell her everything that was wrong with it. She laughed when I carried her over the doorstep of the house I’d built her, and banged her head on the lintel, because I’d made the door to my own height and forgotten she was a hand taller than me.</p>
+<p>I fixed the lintel the next day. She made me leave the mark where her head had struck it. She said a house should remember things.</p>
+<p>I sat on the white-streaked stone with my hand flat on it, and I thought: well. It does.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">The young ones in the Hall have a lot of ideas about the Callings, and I’ve heard most of them. That the lands are dreams. That they’re real places in some other world, borrowed for a while and given back. That they’re made fresh each time out of the grey, by whatever rings the bell, the way a child makes a castle out of sand.</p>
+<p>I’d never had an idea of my own. I’m a mason. I don’t think about where stone comes from. I think about where it’s going.</p>
+<p>I was thinking about it now.</p>
+<p>The grey was all around me, the way it always is at the start. A Calling begins small. You wake in a little clearing of solid land, and everything past it is fog, soft and pale and close as a wall, and as you build, the fog draws back. Every wall you raise, every field you plant, every road you lay, pushes it a little further off. You don’t conquer land in a Calling. You convince it to exist.</p>
+<p>The clearing this time was the size of a village green. Grass, a few thorn bushes, the white-streaked stone, and the spring trickling up beside it into a little round pool, exactly where I remembered. And at the edge of the fog, standing in a ragged half-circle, my people.</p>
+<p>That’s what we call them, though they aren’t really people. Not like you and me. They come with the land, the way the grass does. Pale and quiet and the color of old ash, with eyes that don’t seem to see much until you give them something to do. The young ones call them the grey folk, or the workers, or nothing at all. I’ve heard kings in the Hall talk about them like tools.</p>
+<p>I’ve never been able to. I’ve worked beside them for forty-three Callings. They lift when you ask them to lift and carry when you ask them to carry, and when you get one of them laying stone beside you, slow and careful, matching your rhythm, you’d swear there was something in there trying very hard to be someone.</p>
+<p>Twelve of them, this time. That’s a good start. I’ve started with three.</p>
+<p>“All right,” I said, and stood up. My knees cracked. They always crack. The Call gives you a new body every time you come back from the grey, but it gives you the same body, if you follow me. Mine is seventy-one years old and has carried stone for sixty of them, and the Call doesn’t see any reason to change that. “Let’s see what we’ve got.”</p>
+<p>I walked the edge of the clearing with my hand trailing along the ground. Granite east, like I’d felt. Clay south. A little seam of good flat slate a hand’s depth under the turf on the north side, the kind you can split with a chisel and a bit of patience into roof tiles that’ll last a hundred years.</p>
+<p>I knew all of it. I’d quarried that slate. Forty years before the bell, with a borrowed chisel and a mule called Pastry, I’d quarried it with my own hands to roof the house I built for Maren.</p>
+<p>It was right where I’d left it. Less what I’d taken.</p>
+<p>That was the thing that put the cold into my stomach. Not that the land was the same. Land can be the same. I’ve seen two valleys a hundred leagues apart that you couldn’t tell from one another. It was that the slate seam had a gap in it. A neat, square-cut gap, about the size of a roof’s worth of tiles, where someone had quarried it once.</p>
+<p>Where I had quarried it once.</p>
+<p>This wasn’t a land that looked like my land. This was my land. Fifty years later, and in the Calling, and with everything I’d ever done to it still written into the stone.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I set them to work. That’s what you do. You can’t think properly in a Calling until you’ve got walls up, and anyone in the Hall who tells you different has never lost a kingdom in the first hour because they were too busy thinking.</p>
+<p>Four on the granite, with the stone hammers the Call gives you, which are always a little too light. Four on the clay, digging out a pit for bricks. Two cutting thorn for a hedge. The last two with me.</p>
+<p>And I built the house.</p>
+<p>I didn’t decide to. I want you to understand that. Every Calling, I start the same way: a keep on the high ground, square and thick and low, with a cellar for grain and a well inside the walls. It’s the first lesson I teach anyone who asks. Build a keep that lasts, then build everything else around it.</p>
+<p>But I walked out to the place beside the white-streaked stone, where the ground rose a little and the spring ran down to the south, and I found my hands marking out a house. Not a keep. A house. Long and low, with the door on the south side for the sun, and the hearth on the north wall to keep the wind off it. Twenty of my feet by twelve. The same as before.</p>
+<p>When I set the first cornerstone, I didn’t need a line. I just put it where it went.</p>
+<p>The two workers watched me. Then one of them, a small grey woman with her hair cropped short, knelt down beside me and began setting the next stone. She did it slowly, and very carefully, and she set it right. Not right for a keep. Right for a house. Mortar line thin, face true, the little lean inward at the top that you give a low wall so the rain runs off it.</p>
+<p>I’d never taught her that. I’d never seen her before. But she set that stone exactly the way I’d set it fifty years ago, and when she’d finished, she looked up at me with her pale, empty eyes, waiting.</p>
+<p>“Good,” I said. My voice didn’t sound quite like mine. “That’s very good.”</p>
+<div class="scene">&#10022;</div>
+<p class="lead">You lose track of time in a Calling. There’s no sun, only that flat, even light that comes from everywhere. You work until you’re tired, and then you sleep, and then you work again. I’d guess we’d been at it for three days, Hall time, when the boy came running out of the fog.</p>
+<p>I heard him before I saw him. Somebody crashing through the thorn hedge on the west side, swearing in a high, cracked voice, and then a skinny lad of fourteen or fifteen came stumbling into the clearing with a crown on his head too big for him and blood running down one arm.</p>
+<p>“Help,” he said, as soon as he saw me. “Please. They’re coming. They’re right behind me.”</p>
+<p>My workers stopped. They do that, when something new comes into a Calling. They stop and look at you, to see what you’ll do.</p>
+<p>I set down the trowel.</p>
+<p>“Who’s coming?” I said.</p>
+<p>“I don’t know! A king. Some king. He’s got soldiers, he’s got… I only got here, I don’t know anything, I woke up in the fog and there was nobody and I built a hut and then they came and they knocked it down and they killed my workers, all of them, and I ran.” He stopped. He was crying, and trying very hard not to. “I’m sorry. I don’t know where else to go. I don’t know what any of this is.”</p>
+<p>That’s how it happens, for the new ones. No one explains. You just wake up somewhere with a crown on your head and the fog all around you, and either you work it out or you don’t.</p>
+<p>I’ve seen a great many of them. I’ve seen them work it out in a day, and I’ve seen them never work it out at all.</p>
+<p>“What’s your name, lad?”</p>
+<p>“Pell.”</p>
+<p>“How many soldiers?”</p>
+<p>“I don’t know. Ten? Twenty?”</p>
+<p>I looked at my wall. Knee high. Half a house. Twelve grey folk with stone hammers and a pile of clay.</p>
+<p>“Right,” I said. “Pell. Do you know what an alliance is?”</p>
+<p>He shook his head.</p>
+<p>“It means you give me your crown,” I said, “for a moment. Just to hold. And I give you mine. And then we give them back, and after that, your land and my land are the same land, and your enemies are my enemies. Do you want to do that?”</p>
+<p>He looked at me. At my white beard, my bare feet, my wire crown with its one brown stone glowing. I could see him trying to decide whether I was going to rob him.</p>
+<p>“Why would you?” he said.</p>
+<p>That’s the right question. Most of them don’t ask it.</p>
+<p>“Because I’ve been Called forty-three times,” I said, “and I’ve learned that it’s better to have a friend who can’t fight than an enemy who can’t fight. Because you came here instead of hiding. Because there’s a lad’s height of blood on your arm and you’re still standing.” I held out my hand. “And because, to be honest with you, I’m a bit curious about what’s out there in that fog. Give it here.”</p>
+<p>He took off his crown. I took off mine. For a moment we stood there holding each other’s, the way you do, and I felt the little click under my breastbone when the Call accepted it.</p>
+<p>Then we gave them back.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">They came out of the fog an hour later. Eighteen soldiers, and a king on a black horse at the back of them, a big man in a coat of red-lacquered plates with his visor down. I never saw his face. I didn’t need to.</p>
+<p>He looked at my clearing. At the half-house and the knee-high wall and the thorn hedge and the twelve grey workers standing behind it with their too-light hammers. At the boy behind me.</p>
+<p>Then he looked at the ground, and he laughed, and he told his soldiers to go ahead.</p>
+<p>I’ll tell you how it went. It went the way it goes when a man who has been Called forty-three times is standing on land he has known for sixty years.</p>
+<p>I put my hand flat on the earth.</p>
+<p>Earth magic isn’t what the stories say, either. It isn’t throwing boulders or splitting the ground open under your enemies’ feet. Well. It can be. But mostly, it’s knowing. Knowing where the soft ground is, and where the hard ground is, and where the water runs. And then asking it, very politely, to be a little bit more of what it already is.</p>
+<p>The clay bed to the south had always been wet. Maren and I used to joke about it. She’d lose a shoe in it every spring.</p>
+<p>I asked it to be wet.</p>
+<p>The first six soldiers went into it up to their knees and stuck fast. The next six tried to go around and found the thorn hedge, which I’d asked very nicely to grow a little thicker. The last six came straight up the middle, at the wall, where my workers were waiting. Knee high is enough, against men who are wading. My grey folk don’t fight well. But they don’t run, either. They stood behind that little wall with their hammers and they held.</p>
+<p>The red king rode off back into the fog after his soldiers had gone. I don’t know if he understood what had happened. I doubt he cared. He’d lose a few men, he’d come back another day with more.</p>
+<p>That’s fine. By the time he came back, I’d have a wall.</p>
+<p>Pell sat down on the white-streaked stone and stared at the clay bed, where the last of the stuck men were fading out of their armor into nothing, the way the fallen always fade in a Calling.</p>
+<p>“How did you do that?” he said.</p>
+<p>“I’ve lived here before,” I said.</p>
+<p>He didn’t understand. That was all right. I didn’t either.</p>
+<div class="scene">&#10022;</div>
+<p class="lead">I finished the house on the fifth day.</p>
+<p>I’d meant to build a keep after. I’d meant to do a lot of things. But when the walls were up and the roof was on, with slate tiles cut from that same old seam, I found I couldn’t do anything else until I’d done the hearth.</p>
+<p>The hearthstone in the house I built for Maren was a great flat slab of grey granite, as wide as my arms could reach, that I’d split out of the east seam in a single piece. It took me and four other men and Pastry the mule two days to drag it home. When I set it, I did what my own master did, and his master before him. I cut a little pocket under it, a hand deep, and I wrote a letter on a scrap of birch bark and put it in there, sealed in a pot, for whoever lifted the stone after me.</p>
+<p>I couldn’t write then. Maren wrote it for me. I told her what to put, and she laughed at me, and wrote it anyway.</p>
+<p>The grey folk and I split a slab out of the east seam. It came up clean, in one piece, as wide as my arms could reach. We dragged it home. I knelt in the north end of the house, where the hearth goes, and I started digging out the bed for it.</p>
+<p>My trowel hit pottery.</p>
+<p>I stopped. I knelt there with my hands in the dirt, an old man with a wire crown, and I didn’t breathe.</p>
+<p>Then I dug it out.</p>
+<p>It was a little clay pot with a wax seal, cracked across the top, the size of my two fists. I knew it. I’d fired it in Maren’s bread oven, and it had come out lopsided, and she’d said it was perfect because it looked like me.</p>
+<p>The Call doesn’t let you bring anything back from the grey. Everyone knows that. You don’t bring things into a Calling and you don’t take them out. You wake with nothing every time.</p>
+<p>I broke the wax with my thumbnail. Inside was a roll of birch bark, brown and soft with age.</p>
+<p>I unrolled it.</p>
+<p>I can read now. I learned in the Hall, from an archivist called Theda Quill, who taught me my letters in the long waits between bells, because I asked her to. So I could read the first lines, in Maren’s round, laughing hand.</p>
+<p>To whoever lifts this stone. This house was built by Odric Vane, mason, for his wife Maren, in the year the river froze. Look after it. Mind the lintel.</p>
+<p>That was all I’d asked her to write. I remember it. I remember her blowing on the ink to dry it.</p>
+<p>But there was more.</p>
+<p>Under Maren’s lines, at the bottom of the bark, in a different hand, there was one more line. The letters were small and square and very deep, as if they had been cut, not written. As if whoever wrote them was used to writing in stone.</p>
+<p>Keep digging, Odric. It goes all the way down.</p>
+</section>
+<section class="chapter preview-end" id="ch2"><header class="ch-head"><div class="ch-num">End of the Preview</div><div class="ch-rule"></div><h2 class="ch-name">The Story Continues</h2></header><p class="lead">That is the end of Chapter One, and the end of this free preview.</p><p>The rest of <em>Earth &amp; Bedrock</em> is coming soon as a complete book. Watch the Crown&#8217;s Call site for news of its release.</p><p class="store-cta"><a class="store-btn" data-store="earth" href="https://crownscallgames.com/books/" target="_blank" rel="noopener">Coming soon to Amazon</a></p><p class="tagline">Answer the Call.</p></section>
+  </div></div>
+  <div class="folio" id="folL"></div><div class="folio" id="folR"></div>
+</div>
+
+<div class="zone l" id="zl" title="Previous page"></div>
+<div class="zone r" id="zr" title="Next page"></div>
+
+<div class="bar bottom">
+  <button id="prevBtn" title="Previous (←)">&larr;</button>
+  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Go to page">
+  <span id="pageLabel"></span>
+  <button id="nextBtn" title="Next (→)">&rarr;</button>
+</div>
+<div class="progress" id="prog"></div>
+
+<div id="scrim"></div>
+<nav id="drawer">
+  <h3>Earth &amp; Bedrock</h3>
+  <h4>Saved places</h4>
+  <div id="marks"></div>
+  <h4>Contents</h4>
+  <div id="toc"></div>
+  <div class="opts">
+    <div class="row">Text <button data-fs="-1">A&minus;</button><button data-fs="1">A+</button></div>
+    <div class="row">Page <button data-theme="paper">Paper</button><button data-theme="sepia">Sepia</button><button data-theme="night">Night</button></div>
+    <div class="row">Layout <button data-layout="auto">Auto</button><button data-layout="1">One page</button><button data-layout="2">Two pages</button></div>
+    <div style="opacity:.6;font-size:.7rem;line-height:1.6;letter-spacing:.05em">3,317 words &middot; &larr; &rarr;, swipe, or tap the edges to turn &middot; tap the middle to hide the bars &middot; B saves a place &middot; on wider screens, the tabs on the right jump to chapters</div>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const KEY = "crownscall:Earth - Bedrock", TOC = [{"label": "Cover", "id": "top"}, {"label": "Back Cover", "id": "back"}, {"label": "Chapter One \u00b7 The Forty-Third Calling", "id": "ch1"}, {"label": "Coming Soon", "id": "ch2"}], TITLE = "Earth & Bedrock";
+const $ = s => document.querySelector(s);
+const book = $('#book'), vp = $('#viewport'), flow = $('#flow');
+const store = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, JSON.stringify(v)); return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
+const prefs = Object.assign({fs: innerWidth < 600 ? 18 : 20, theme:'paper', layout:'auto'}, store('crownscall:prefs') || {});
+let cols = 1, step = 1, pages = 1, view = 0, blocks = [];
+
+function applyPrefs(){
+  document.documentElement.dataset.theme = prefs.theme;
+  document.documentElement.style.setProperty('--fs', prefs.fs + 'px');
+  document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === prefs.theme));
+  document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('on', b.dataset.layout === String(prefs.layout)));
+  store('crownscall:prefs', prefs);
+}
+
+function anchorBlock(){ // first block on the current view, to keep our place across reflows
+  const base = flow.getBoundingClientRect().left;
+  const left = view * step - 2;
+  for (let i = 0; i < blocks.length; i++) if (blocks[i].getBoundingClientRect().left - base >= left) return i;
+  return 0;
+}
+function viewOf(el){
+  const x = el.getBoundingClientRect().left - flow.getBoundingClientRect().left;
+  return Math.max(0, Math.min(pages - 1, Math.floor((x + 4) / step)));
+}
+
+function layout(keep){
+  const W = innerWidth, H = innerHeight;
+  // Phones: one full-width page that fills the space between the two bars.
+  const phone = W < 600;
+  document.body.classList.toggle('phone', phone);
+  const wantTwo = !phone && (prefs.layout === '2' || (prefs.layout === 'auto' && W >= 1000 && W / H > 1.15));
+  cols = wantTwo ? 2 : 1;
+  const topH = $('.bar.top').offsetHeight, botH = $('.bar.bottom').offsetHeight;
+  const bookH = phone ? H - topH - botH : Math.min(H - 110, 1100);
+  const room = W >= 560 ? 100 : 0;   // space at the side for chapter tabs
+  $('#tabs').classList.toggle('off', !room);
+  const pageW = phone ? W : cols === 2 ? Math.min((W - 80 - room) / 2, bookH * 0.72) : Math.min(W - 24 - room, bookH * 0.7, 720);
+  const bookW = pageW * cols;
+  const padX = phone ? 20 : Math.max(22, Math.min(64, pageW * 0.11)), padY = phone ? 30 : 58;
+  book.style.top = phone ? topH + 'px' : '';
+  book.style.transform = phone ? 'translateX(-50%)' : '';
+  const gap = padX * 2;
+  book.style.marginLeft = room ? '-22px' : '0';
+  book.style.width = bookW + 'px'; book.style.height = bookH + 'px';
+  book.classList.toggle('spread', cols === 2);
+  vp.style.left = padX + 'px'; vp.style.top = padY + 'px';
+  vp.style.width = (bookW - padX * 2) + 'px'; vp.style.height = (bookH - padY * 2) + 'px';
+  const colW = pageW - padX * 2;
+  flow.style.columnWidth = colW + 'px'; flow.style.columnGap = gap + 'px'; flow.style.columnCount = cols;
+  flow.style.width = (bookW - padX * 2) + 'px';
+  step = bookW;   // one view = cols columns + their gaps
+  // place running heads / folios
+  [['runL','folL',0],['runR','folR',1]].forEach(([r,f,i]) => {
+    const on = i < cols;
+    [$('#'+r), $('#'+f)].forEach(el => { el.style.display = on ? '' : 'none'; el.style.left = (i*pageW + padX) + 'px'; el.style.width = colW + 'px'; });
+    $('#'+f).style.textAlign = cols === 2 ? (i ? 'right' : 'left') : 'center';
+    $('#'+r).style.textAlign = cols === 2 ? (i ? 'right' : 'left') : 'center';
+  });
+  flow.classList.add('instant');
+  flow.style.transform = 'translateX(0)';
+  pages = Math.max(1, Math.ceil((flow.scrollWidth + gap - 2) / step));
+  $('#scrub').max = pages - 1;
+  if (keep != null && blocks.length) view = viewOf(blocks[keep] || blocks[0]);
+  go(view, true);
+  requestAnimationFrame(() => flow.classList.remove('instant'));
+}
+
+function chapterAt(v){
+  let cur = TOC[0];
+  for (const t of TOC){ const el = t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id); if (el && viewOf(el) <= v) cur = t; }
+  return cur;
+}
+
+function go(v, instant){
+  view = Math.max(0, Math.min(pages - 1, v));
+  if (instant) flow.classList.add('instant');
+  flow.style.transform = `translateX(${-view * step}px)`;
+  if (instant) requestAnimationFrame(() => flow.classList.remove('instant'));
+  const ch = chapterAt(view);
+  const first = view * cols + 1, total = pages * cols;
+  $('#chapLabel').textContent = ch.label;
+  $('#runL').textContent = view === 0 ? '' : TITLE;
+  $('#runR').textContent = view === 0 ? '' : ch.label;
+  if (cols === 1) $('#runL').textContent = view === 0 ? '' : ch.label;
+  $('#folL').textContent = view === 0 ? '' : first;
+  $('#folR').textContent = first + 1;
+  $('#pageLabel').textContent = cols === 2 ? `${first}–${first+1} / ${total}` : `${first} / ${total}`;
+  $('#scrub').value = view;
+  $('#prog').style.width = (pages > 1 ? view / (pages - 1) * 100 : 100) + '%';
+  document.querySelectorAll('#toc a').forEach(a => a.classList.toggle('here', a.dataset.id === ch.id));
+  document.querySelectorAll('#tabs .tab').forEach(a => a.classList.toggle('here', a.dataset.id === ch.id));
+  const marked = markHere() >= 0;
+  $('#ribbon').classList.toggle('on', marked);
+  $('#markBtn').classList.toggle('marked', marked);
+  $('#markBtn').innerHTML = '&#128278;<span class="lbl"> ' + (marked ? 'Saved' : 'Save place') + '</span>';
+  clearTimeout(go.t); go.t = setTimeout(() => store(KEY, anchorBlock()), 250);
+}
+const next = () => go(view + 1), prev = () => go(view - 1);
+
+// contents
+const tocEl = $('#toc');
+TOC.forEach(t => { const a = document.createElement('a'); a.href = '#'; a.textContent = t.label; a.dataset.id = t.id;
+  a.onclick = e => { e.preventDefault(); const el = t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id); go(viewOf(el)); toggleDrawer(false); };
+  tocEl.appendChild(a); });
+// chapter tabs on the side of the book
+const elFor = t => t.id === 'top' ? flow.firstElementChild : document.getElementById(t.id);
+const roman = n => [['X',10],['IX',9],['V',5],['IV',4],['I',1]].reduce((s,[r,v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+let chNo = 0;
+TOC.forEach(t => {
+  if (!/^ch\d/.test(t.id)) return;
+  const isEnd = t.label === 'The End';
+  const b = document.createElement('button');
+  b.className = 'tab' + (isEnd ? ' end' : ''); b.dataset.id = t.id;
+  b.innerHTML = (isEnd ? '&#10022;' : roman(++chNo)) + '<span class="tip"></span>';
+  b.querySelector('.tip').textContent = t.label;
+  b.onclick = e => { e.stopPropagation(); go(viewOf(elFor(t))); };
+  $('#tabs').appendChild(b);
+});
+
+// saved places
+const MKEY = KEY + ':marks';
+let marks = store(MKEY) || [];
+function markHere(){ return marks.findIndex(m => blocks[m.b] && viewOf(blocks[m.b]) === view); }
+function toggleMark(){
+  const i = markHere();
+  if (i >= 0) { marks.splice(i, 1); toast('Saved place removed'); }
+  else {
+    const k = anchorBlock(), el = blocks[k];
+    let text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text || el.classList.contains('ch-head')) { const n = blocks.slice(k + 1).find(b => b.tagName === 'P'); if (n) text = n.textContent.trim(); }
+    const sec = el.closest('section[id], .the-end'), hit = sec && TOC.find(t => t.id === sec.id);
+    marks.push({ b: k, ch: hit ? hit.label : 'Cover', text: text.slice(0, 110), t: Date.now() });
+    marks.sort((a, b) => a.b - b.b);
+    toast('Place saved');
+  }
+  store(MKEY, marks); renderMarks(); go(view);
+}
+function renderMarks(){
+  const box = $('#marks'); box.innerHTML = '';
+  if (!marks.length) { box.innerHTML = '<div class="none">None yet. Press &#128278; Save place (or B) while reading.</div>'; return; }
+  marks.forEach((m, i) => {
+    const row = document.createElement('div'); row.className = 'mk';
+    const page = blocks[m.b] ? viewOf(blocks[m.b]) * cols + 1 : '?';
+    row.innerHTML = '<div><b></b><i></i><small></small></div><button title="Remove">&times;</button>';
+    row.querySelector('b').textContent = m.ch + ' · p. ' + page;
+    row.querySelector('i').textContent = '“' + m.text + '…”';
+    row.querySelector('small').textContent = new Date(m.t).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+    row.onclick = () => { go(viewOf(blocks[m.b])); toggleDrawer(false); };
+    row.querySelector('button').onclick = e => { e.stopPropagation(); marks.splice(i, 1); store(MKEY, marks); renderMarks(); go(view); };
+    box.appendChild(row);
+  });
+}
+$('#markBtn').onclick = toggleMark;
+$('#ribbon').onclick = e => { e.stopPropagation(); toggleMark(); };
+
+function toggleDrawer(open){
+  if (open) renderMarks(); $('#drawer').classList.toggle('open', open); $('#scrim').classList.toggle('open', open); }
+$('#menuBtn').onclick = () => toggleDrawer(true);
+$('#scrim').onclick = () => toggleDrawer(false);
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const k = anchorBlock(); prefs.fs = Math.max(14, Math.min(32, prefs.fs + (+b.dataset.fs) * 2)); applyPrefs(); layout(k); toast('Text ' + prefs.fs + 'px'); });
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { prefs.theme = b.dataset.theme; applyPrefs(); });
+document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => { const k = anchorBlock(); prefs.layout = b.dataset.layout; applyPrefs(); layout(k); });
+
+// turning
+$('#nextBtn').onclick = next; $('#prevBtn').onclick = prev;
+$('#zr').onclick = next; $('#zl').onclick = prev;
+$('#scrub').oninput = e => go(+e.target.value);
+book.addEventListener('click', e => {
+  if (e.target.closest('a,button,#ribbon')) return;
+  if (e.clientX < innerWidth * 0.22) prev(); else if (e.clientX > innerWidth * 0.78) next();
+  else document.body.classList.toggle('hide-ui');
+});
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+  if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); e.shiftKey && e.key === ' ' ? prev() : next(); }
+  else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(pages - 1);
+  else if (e.key === 'b' || e.key === 'B') toggleMark();
+  else if (e.key === 'm' || e.key === 'M') toggleDrawer(!$('#drawer').classList.contains('open'));
+  else if (e.key === 'Escape') toggleDrawer(false);
+});
+let tx = null, ty = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? next() : prev(); tx = null; }, {passive:true});
+let wheelLock = false;
+addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 30 || wheelLock) return; wheelLock = true; e.deltaY > 0 ? next() : prev(); setTimeout(() => wheelLock = false, 450); }, {passive:true});
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), msg.length > 40 ? 3500 : 1100); }
+let rt, lastW = innerWidth;
+addEventListener('resize', () => {
+  if (!blocks.length) return;   // not laid out yet
+  // A phone keyboard opening or closing only changes the height: don't reflow the whole book for it.
+  const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+  if (typing && innerWidth === lastW) return;
+  lastW = innerWidth;
+  clearTimeout(rt); const k = anchorBlock(); rt = setTimeout(() => layout(k), 150);
+});
+
+function start(){
+  blocks = Array.from(flow.querySelectorAll('p, .scene, .ch-head, .cover, .the-end, .bc-head'));
+  applyPrefs();
+  const saved = store(KEY);
+  layout(saved != null ? saved : 0);
+  if (saved > 0) toast('Welcome back — your place is kept');
+  let canSave = true; try { localStorage.setItem('crownscall:test', '1'); } catch(e) { canSave = false; }
+  if (!canSave) setTimeout(() => toast('This viewer can’t save — open the file in Edge or Chrome to keep your places'), 1300);
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+})();
+</script>
+<script src="../js/store-links.js"></script>
+<script>
+// Amazon links live in the game site's js/store-links.js, so one edit there updates every book.
+(function(){ const s = window.CC_STORE || {}; document.querySelectorAll('.store-btn').forEach(a => {
+  const url = s[a.dataset.store] || s.series;
+  if (url) { a.href = url; a.textContent = s[a.dataset.store] && s.preorder && s.preorder[a.dataset.store] ? 'Pre-order on Amazon' : 'Get it on Amazon'; a.classList.add('live'); }
+}); })();
+</script>
+</body>
+</html>
